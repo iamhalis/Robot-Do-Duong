@@ -5,82 +5,506 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mô phỏng Robot - Quy tắc tay phải</title>
     <style>
+        :root {
+            --fluent-bg-canvas: #f3f3f3;
+            --fluent-bg-surface: #ffffff;
+            --fluent-bg-subtle: #f8f8f8;
+            --fluent-bg-hover: #f5f5f5;
+            --fluent-bg-pressed: #ebebeb;
+            --fluent-bg-brand-tint: #ebf3fc;
+            --fluent-bg-success-tint: #dff6dd;
+            --fluent-bg-danger-tint: #fdf3f4;
+            --fluent-brand: #0f6cbd;
+            --fluent-brand-hover: #115ea3;
+            --fluent-brand-pressed: #0c3b5e;
+            --fluent-success: #107c10;
+            --fluent-danger: #c42b1c;
+            --fluent-text-primary: #242424;
+            --fluent-text-secondary: #616161;
+            --fluent-text-disabled: #bdbdbd;
+            --fluent-border-subtle: #e5e5e5;
+            --fluent-border-control: #d1d1d1;
+            --fluent-border-bottom: #b3b3b3;
+            --fluent-shadow-4: 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+            --fluent-radius-card: 8px;
+            --fluent-radius-control: 4px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f0f2f5;
+            font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--fluent-bg-canvas);
             margin: 0;
             padding: 20px;
-            color: #333;
+            min-height: 100vh;
+            color: var(--fluent-text-primary);
             display: flex;
             flex-direction: column;
             align-items: center;
             cursor: url('cursor.png') 0 0, auto; /* Con trỏ bự */
         }
-        .back-btn {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            text-decoration: none;
-            color: white;
-            background-color: #34495e;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: url('cursor.png') 0 0, pointer;
-            transition: background 0.3s;
+
+        .app-shell {
+            width: 100%;
+            max-width: 1020px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
         }
-        .back-btn:hover { background-color: #2c3e50; }
-        h1 { margin-top: 10px; margin-bottom: 20px; color: #2c3e50; font-size: 24px; text-align: center; }
-        .main-layout { display: flex; gap: 20px; max-width: 1000px; width: 100%; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
-        .panel { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); text-align: center; }
-        .left-panel { flex: 1; min-width: 400px; }
-        canvas { border: 4px solid #2c3e50; background-color: #ffffff; margin-top: 10px; border-radius: 4px; }
-        .right-panel { width: 360px; text-align: left; }
-        .right-panel h3 { margin-top: 0; color: #2c3e50; text-align: center; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }
-        .code-box { background: #1e272e; color: #dcdde1; padding: 15px; border-radius: 8px; font-family: 'Courier New', Courier, monospace; font-size: 13px; line-height: 1.6; }
-        .code-line { padding: 4px 8px; border-radius: 4px; transition: background 0.2s, color 0.2s; white-space: pre-wrap; }
-        .code-line.active { background-color: #e74c3c; color: white; font-weight: bold; box-shadow: 0 0 8px rgba(231, 76, 60, 0.8); }
-        .controls { margin-top: 15px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-        button { padding: 8px 14px; font-size: 14px; font-weight: bold; color: white; border: none; border-radius: 6px; transition: background 0.3s, transform 0.1s; cursor: url('cursor.png') 0 0, pointer; }
-        button:active { transform: scale(0.97); }
-        #generateBtn { background-color: #9b59b6; } #generateBtn:hover { background-color: #8e44ad; }
-        #stepBtn { background-color: #3498db; } #stepBtn:hover { background-color: #2980b9; }
-        #startBtn { background-color: #2ecc71; } #startBtn:hover { background-color: #27ae60; }
-        #resetBtn { background-color: #e67e22; } #resetBtn:hover { background-color: #d35400; }
-        button:disabled { background-color: #bdc3c7 !important; cursor: not-allowed; transform: none; }
-        #status { margin-top: 15px; font-weight: bold; font-size: 15px; color: #e74c3c; min-height: 24px; }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            background-color: var(--fluent-bg-surface);
+            border: 1px solid var(--fluent-border-subtle);
+            border-radius: var(--fluent-radius-card);
+            box-shadow: var(--fluent-shadow-4);
+            padding: 12px 16px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: var(--fluent-text-primary);
+            background-color: var(--fluent-bg-surface);
+            border: 1px solid var(--fluent-border-control);
+            border-bottom-color: var(--fluent-border-bottom);
+            padding: 7px 12px;
+            border-radius: var(--fluent-radius-control);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: url('cursor.png') 0 0, pointer;
+            transition: background-color 150ms ease, border-color 150ms ease;
+        }
+
+        .back-btn:hover {
+            background-color: var(--fluent-bg-hover);
+        }
+
+        .back-btn:active {
+            background-color: var(--fluent-bg-pressed);
+        }
+
+        .back-btn:focus-visible {
+            outline: 2px solid var(--fluent-brand);
+            outline-offset: 1px;
+        }
+
+        .back-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .divider {
+            width: 1px;
+            height: 24px;
+            background-color: var(--fluent-border-subtle);
+        }
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            margin: 0;
+            color: var(--fluent-text-primary);
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .rule-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--fluent-brand);
+            background-color: var(--fluent-bg-brand-tint);
+            border: 1px solid #cfe4fa;
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .panel {
+            background-color: var(--fluent-bg-surface);
+            border: 1px solid var(--fluent-border-subtle);
+            border-radius: var(--fluent-radius-card);
+            box-shadow: var(--fluent-shadow-4);
+            padding: 20px;
+        }
+
+        .left-panel {
+            flex: 1 1 500px;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .canvas-frame {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 12px;
+            background-color: var(--fluent-bg-subtle);
+            border: 1px solid var(--fluent-border-subtle);
+            border-radius: 6px;
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border: 2px solid #242424;
+            background-color: #ffffff;
+            border-radius: 4px;
+        }
+
+        .legend {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--fluent-text-secondary);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            display: inline-block;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+        }
+
+        .swatch-wall { background-color: #242424; }
+        .swatch-robot { background-color: #0f6cbd; }
+        .swatch-path { width: 16px; height: 4px; border-radius: 9999px; background-color: #0f6cbd; border: none; }
+        .swatch-exit { background-color: #107c10; }
+
+        .controls {
+            margin-top: 16px;
+            width: 100%;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 14px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.4;
+            border-radius: var(--fluent-radius-control);
+            border: 1px solid var(--fluent-border-control);
+            border-bottom-color: var(--fluent-border-bottom);
+            background-color: var(--fluent-bg-surface);
+            color: var(--fluent-text-primary);
+            transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+            cursor: url('cursor.png') 0 0, pointer;
+        }
+
+        button svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: var(--fluent-bg-hover);
+        }
+
+        button:active:not(:disabled) {
+            background-color: var(--fluent-bg-pressed);
+        }
+
+        button:focus-visible {
+            outline: 2px solid var(--fluent-brand);
+            outline-offset: 1px;
+        }
+
+        #startBtn {
+            background-color: var(--fluent-brand);
+            border-color: var(--fluent-brand);
+            border-bottom-color: var(--fluent-brand-pressed);
+            color: #ffffff;
+        }
+
+        #startBtn:hover:not(:disabled) {
+            background-color: var(--fluent-brand-hover);
+            border-color: var(--fluent-brand-hover);
+        }
+
+        #startBtn:active:not(:disabled) {
+            background-color: var(--fluent-brand-pressed);
+            border-color: var(--fluent-brand-pressed);
+        }
+
+        #stepBtn {
+            background-color: var(--fluent-bg-brand-tint);
+            border-color: #b4d6fa;
+            border-bottom-color: #8cc2f6;
+            color: var(--fluent-brand);
+        }
+
+        #stepBtn:hover:not(:disabled) {
+            background-color: #dceafb;
+        }
+
+        #stepBtn:active:not(:disabled) {
+            background-color: #cfe4fa;
+        }
+
+        button:disabled {
+            background-color: #f0f0f0 !important;
+            border-color: #e0e0e0 !important;
+            color: var(--fluent-text-disabled) !important;
+            cursor: not-allowed;
+        }
+
+        #status {
+            margin-top: 14px;
+            width: 100%;
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: var(--fluent-radius-control);
+            border: 1px solid var(--fluent-border-subtle);
+            border-left: 3px solid var(--fluent-brand);
+            background-color: var(--fluent-bg-subtle);
+            color: var(--fluent-text-primary);
+            transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+        }
+
+        #status.status-info {
+            background-color: var(--fluent-bg-brand-tint);
+            border-color: #cfe4fa;
+            border-left-color: var(--fluent-brand);
+            color: #0c3b5e;
+        }
+
+        #status.status-running {
+            background-color: var(--fluent-bg-danger-tint);
+            border-color: #f1c6c9;
+            border-left-color: var(--fluent-danger);
+            color: #8e1f14;
+        }
+
+        #status.status-success {
+            background-color: var(--fluent-bg-success-tint);
+            border-color: #9fd89f;
+            border-left-color: var(--fluent-success);
+            color: #0e700e;
+        }
+
+        #status.status-neutral {
+            background-color: var(--fluent-bg-subtle);
+            border-color: var(--fluent-border-subtle);
+            border-left-color: #8a8886;
+            color: var(--fluent-text-primary);
+        }
+
+        .right-panel {
+            flex: 0 0 360px;
+            max-width: 100%;
+            text-align: left;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--fluent-border-subtle);
+        }
+
+        .panel-header svg {
+            width: 18px;
+            height: 18px;
+            color: var(--fluent-brand);
+            flex-shrink: 0;
+        }
+
+        .right-panel h3 {
+            margin: 0;
+            color: var(--fluent-text-primary);
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .code-box {
+            background-color: #1f1f1f;
+            border: 1px solid #2d2d2d;
+            color: #e6e6e6;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+            font-size: 12.5px;
+            line-height: 1.65;
+        }
+
+        .code-line {
+            padding: 4px 10px;
+            border-left: 3px solid transparent;
+            border-radius: 3px;
+            transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+            white-space: pre-wrap;
+        }
+
+        .code-line.active {
+            background-color: #c42b1c;
+            border-left-color: #ff99a4;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .hint-note {
+            margin-top: 12px;
+            padding: 10px 12px;
+            background-color: var(--fluent-bg-subtle);
+            border: 1px solid var(--fluent-border-subtle);
+            border-radius: var(--fluent-radius-control);
+            font-size: 12px;
+            line-height: 1.5;
+            color: var(--fluent-text-secondary);
+        }
+
+        @media (max-width: 880px) {
+            .right-panel {
+                flex: 1 1 100%;
+                width: 100%;
+            }
+
+            .divider {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
 
-<a href="index.html" class="back-btn">⬅ Quay lại Menu</a>
-<h1>Mô phỏng Robot tìm đường (Quy tắc tay phải)</h1>
-
-<div class="main-layout">
-    <div class="panel left-panel">
-        <canvas id="mazeCanvas"></canvas>
-        <div class="controls">
-            <button id="generateBtn" onclick="initNewMaze()">🎲 Bản đồ mới</button>
-            <button id="stepBtn" onclick="stepSimulation()">⏭️ Tiến 1 bước</button>
-            <button id="startBtn" onclick="startSimulation()">▶️ Tự động</button>
-            <button id="resetBtn" onclick="resetSimulation(true)">🔄 Đặt lại</button>
+<div class="app-shell">
+    <header class="top-bar">
+        <a href="index.html" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"></path>
+            </svg>
+            <span>Quay lại Menu</span>
+        </a>
+        <div class="divider" aria-hidden="true"></div>
+        <div class="title-group">
+            <h1>Mô phỏng Robot tìm đường</h1>
+            <span class="rule-badge">Quy tắc tay phải</span>
         </div>
-        <div id="status">Sẵn sàng. Hãy chọn lệnh để bắt đầu.</div>
-    </div>
+    </header>
 
-    <div class="panel right-panel">
-        <h3>Thuật toán quy tắc tay phải</h3>
-        <div class="code-box">
-            <div id="line-loop" class="code-line">Lặp lại cho đến khi tìm thấy lối ra:</div>
-            <div id="line-check-right" class="code-line">  - Nếu bên phải không có tường:</div>
-            <div id="line-turn-right" class="code-line">      + Quay phải 90°</div>
-            <div id="line-move-1" class="code-line">      + Tiến 1 bước</div>
-            <div id="line-check-front" class="code-line">  - Ngược lại, Nếu phía trước trống:</div>
-            <div id="line-move-2" class="code-line">      + Tiến 1 bước</div>
-            <div id="line-turn-left" class="code-line">  - Ngược lại (Bị chặn):</div>
-            <div id="line-else" class="code-line">      + Quay trái 90°</div>
-        </div>
-    </div>
+    <main class="main-layout">
+        <section class="panel left-panel" aria-label="Khu vực mê cung">
+            <div class="canvas-frame">
+                <canvas id="mazeCanvas"></canvas>
+            </div>
+
+            <div class="legend" aria-label="Chú thích">
+                <span class="legend-item"><span class="swatch swatch-wall"></span>Tường</span>
+                <span class="legend-item"><span class="swatch swatch-robot"></span>Robot</span>
+                <span class="legend-item"><span class="swatch swatch-path"></span>Vệt bám tường</span>
+                <span class="legend-item"><span class="swatch swatch-exit"></span>Lối ra (EXIT)</span>
+            </div>
+
+            <div class="controls">
+                <button id="generateBtn" onclick="initNewMaze()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    </svg>
+                    <span>Bản đồ mới</span>
+                </button>
+                <button id="stepBtn" onclick="stepSimulation()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                        <line x1="19" y1="5" x2="19" y2="19"></line>
+                    </svg>
+                    <span>Tiến 1 bước</span>
+                </button>
+                <button id="startBtn" onclick="startSimulation()">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                    </svg>
+                    <span>Tự động</span>
+                </button>
+                <button id="resetBtn" onclick="initNewMaze()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    <span>Đặt lại</span>
+                </button>
+            </div>
+
+            <div id="status" class="status-neutral" role="status" aria-live="polite">Sẵn sàng. Hãy chọn lệnh để bắt đầu.</div>
+        </section>
+
+        <aside class="panel right-panel" aria-label="Thuật toán quy tắc tay phải">
+            <div class="panel-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <h3>Thuật toán quy tắc tay phải</h3>
+            </div>
+            <div class="code-box">
+                <div id="line-loop" class="code-line">Lặp lại cho đến khi tìm thấy lối ra:</div>
+                <div id="line-check-right" class="code-line">  - Nếu bên phải không có tường:</div>
+                <div id="line-turn-right" class="code-line">      + Quay phải 90°</div>
+                <div id="line-move-1" class="code-line">      + Tiến 1 bước</div>
+                <div id="line-check-front" class="code-line">  - Ngược lại, Nếu phía trước trống:</div>
+                <div id="line-move-2" class="code-line">      + Tiến 1 bước</div>
+                <div id="line-turn-left" class="code-line">  - Ngược lại (Bị chặn):</div>
+                <div id="line-else" class="code-line">      + Quay trái 90°</div>
+            </div>
+            <div class="hint-note">
+                Dòng màu đỏ thể hiện bước mà robot đang kiểm tra hoặc thực thi theo thời gian thực.
+            </div>
+        </aside>
+    </main>
 </div>
 
 <script>
@@ -91,13 +515,34 @@
     const stepBtn = document.getElementById('stepBtn');
     const generateBtn = document.getElementById('generateBtn');
     
-    const CELL_SIZE = 35; const cols = 13; const rows = 11; 
+    const CELL_SIZE = 50; const cols = 9; const rows = 7; 
     canvas.width = cols * CELL_SIZE; canvas.height = rows * CELL_SIZE;
 
     let maze = [];
     const dx = [0, 1, 0, -1]; const dy = [-1, 0, 1, 0];
     let robot = { x: 1, y: 1, dir: 1 };
-    let pathHistory = []; let isRunning = false; let isFinished = false; let intervalId = null;
+    let pathHistory = []; let isRunning = false; let isFinished = false; let isStepping = false; let intervalId = null; let pendingTimeouts = [];
+
+    function clearScheduledSteps() {
+        clearInterval(intervalId);
+        intervalId = null;
+        pendingTimeouts.forEach(id => clearTimeout(id));
+        pendingTimeouts = [];
+        isStepping = false;
+    }
+
+    function scheduleStep(fn, delay) {
+        const id = setTimeout(() => {
+            pendingTimeouts = pendingTimeouts.filter(t => t !== id);
+            fn();
+        }, delay);
+        pendingTimeouts.push(id);
+    }
+
+    function setStatus(text, type = 'neutral') {
+        statusEl.innerText = text;
+        statusEl.className = 'status-' + type;
+    }
 
     function highlightLine(lineId) {
         document.querySelectorAll('.code-line').forEach(el => el.classList.remove('active'));
@@ -152,90 +597,185 @@
     }
 
     function initNewMaze() {
-        clearInterval(intervalId); generateMaze(); resetSimulation(false); highlightLine(null);
-        statusEl.innerText = "Đã tạo mê cung mới! Sẵn sàng chạy."; statusEl.style.color = "#8e44ad";
+        clearScheduledSteps(); generateMaze(); resetSimulation(false); highlightLine(null);
+        setStatus("Đã tạo mê cung mới! Sẵn sàng chạy.", "info");
     }
 
+    const WALL_SIDE = 1; // +1: bám tường bên phải
+    const WALL_OFFSET = 13;
+
     function getOffset(direction) {
-        const offset = 7;
-        if (direction === 0) return { dx: offset, dy: 0 };
-        if (direction === 1) return { dx: 0, dy: offset };
-        if (direction === 2) return { dx: -offset, dy: 0 };
-        if (direction === 3) return { dx: 0, dy: -offset };
-        return { dx: 0, dy: 0 };
+        return {
+            dx: -WALL_SIDE * dy[direction] * WALL_OFFSET,
+            dy: WALL_SIDE * dx[direction] * WALL_OFFSET
+        };
+    }
+
+    function cellCenter(x, y) {
+        return {
+            x: x * CELL_SIZE + CELL_SIZE / 2,
+            y: y * CELL_SIZE + CELL_SIZE / 2
+        };
+    }
+
+    function drawRoundedPolyline(points, radius) {
+        if (points.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length - 1; i++) {
+            const prev = points[i - 1];
+            const curr = points[i];
+            const next = points[i + 1];
+            const len1 = Math.hypot(curr.x - prev.x, curr.y - prev.y);
+            const len2 = Math.hypot(next.x - curr.x, next.y - curr.y);
+            const r = Math.min(radius, len1 / 2, len2 / 2);
+            ctx.arcTo(curr.x, curr.y, next.x, next.y, r);
+        }
+        const last = points[points.length - 1];
+        ctx.lineTo(last.x, last.y);
+        ctx.stroke();
     }
 
     function drawMaze() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (let y = 0; y < rows; y++) {
             for (let x = 0; x < cols; x++) {
-                if (maze[y][x] === 1) { ctx.fillStyle = "#1e272e"; ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE); } 
-                else { ctx.fillStyle = "#ffffff"; ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE); ctx.strokeStyle = "#ecf0f1"; ctx.lineWidth = 1; ctx.strokeRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE); }
-                if (maze[y][x] === 3) { ctx.fillStyle = "#2ecc71"; ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE); ctx.fillStyle = "white"; ctx.font = "bold 11px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("EXIT", x * CELL_SIZE + CELL_SIZE/2, y * CELL_SIZE + CELL_SIZE/2); }
+                if (maze[y][x] === 1) { ctx.fillStyle = "#242424"; ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE); } 
+                else { ctx.fillStyle = "#ffffff"; ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE); ctx.strokeStyle = "#ebebeb"; ctx.lineWidth = 1; ctx.strokeRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE); }
+                if (maze[y][x] === 3) { ctx.fillStyle = "#107c10"; ctx.fillRect(x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE); ctx.fillStyle = "white"; ctx.font = "600 12px 'Segoe UI', Arial, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("EXIT", x * CELL_SIZE + CELL_SIZE/2, y * CELL_SIZE + CELL_SIZE/2); }
             }
         }
     }
 
     function drawPath() {
         if (pathHistory.length === 0) return;
-        ctx.beginPath(); ctx.strokeStyle = "rgba(231, 76, 60, 0.8)"; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
-        for (let i = 0; i < pathHistory.length; i++) {
-            let p = pathHistory[i]; let off = getOffset(p.dir); let cx = p.x * CELL_SIZE + CELL_SIZE / 2 + off.dx; let cy = p.y * CELL_SIZE + CELL_SIZE / 2 + off.dy;
-            if (i === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+
+        // Xây dựng đường gấp khúc vuông góc bám sát tường (không cắt chéo)
+        const rawPoints = [];
+        const first = pathHistory[0];
+        const firstCenter = cellCenter(first.x, first.y);
+        const firstOff = getOffset(first.dir);
+        rawPoints.push({ x: firstCenter.x + firstOff.dx, y: firstCenter.y + firstOff.dy });
+        let lastWasCorner = false;
+
+        for (let i = 1; i < pathHistory.length; i++) {
+            const prev = pathHistory[i - 1];
+            const curr = pathHistory[i];
+            const moved = curr.x !== prev.x || curr.y !== prev.y;
+            const turned = curr.dir !== prev.dir;
+
+            if (!moved && !turned) continue;
+
+            if (turned && Math.abs(curr.dir - prev.dir) !== 2) {
+                // Điểm giao vuông góc của 2 vệt tường nằm trong ô thực hiện cú rẽ
+                const turnCell = cellCenter(prev.x, prev.y);
+                const off1 = getOffset(prev.dir);
+                const off2 = getOffset(curr.dir);
+                const corner = {
+                    x: turnCell.x + off1.dx + off2.dx,
+                    y: turnCell.y + off1.dy + off2.dy
+                };
+                // Thay điểm tâm ô trước đó bằng đúng điểm góc để không bị chạy lố rồi gập ngược lại
+                if (!lastWasCorner && rawPoints.length >= 2) {
+                    rawPoints.pop();
+                }
+                rawPoints.push(corner);
+                lastWasCorner = true;
+            }
+
+            if (moved) {
+                const c = cellCenter(curr.x, curr.y);
+                const off = getOffset(curr.dir);
+                rawPoints.push({ x: c.x + off.dx, y: c.y + off.dy });
+                lastWasCorner = false;
+            }
         }
+
+        // Lọc bỏ các điểm trùng sát nhau
+        const points = [];
+        for (const pt of rawPoints) {
+            const last = points[points.length - 1];
+            if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= 0.5) {
+                points.push(pt);
+            }
+        }
+
+        if (points.length >= 2) {
+            ctx.save();
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+
+            // Dải nền xanh rất dịu dưới vệt kẻ để nổi bật nhẹ nhàng
+            ctx.strokeStyle = "rgba(15, 108, 189, 0.16)";
+            ctx.lineWidth = 7;
+            drawRoundedPolyline(points, 8);
+
+            // Đường vệt bám tường chính màu xanh dịu, bo góc mượt
+            ctx.strokeStyle = "rgba(15, 108, 189, 0.82)";
+            ctx.lineWidth = 3;
+            drawRoundedPolyline(points, 8);
+            ctx.restore();
+        }
+
+        // Vòng tròn nhỏ đánh dấu điểm bắt đầu (không vẽ chấm dày dọc đường)
+        const startPt = points[0];
+        ctx.save();
+        ctx.beginPath();
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "rgba(15, 108, 189, 0.9)";
+        ctx.lineWidth = 2.2;
+        ctx.arc(startPt.x, startPt.y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#c0392b";
-        for (let p of pathHistory) {
-            let off = getOffset(p.dir); let cx = p.x * CELL_SIZE + CELL_SIZE / 2 + off.dx; let cy = p.y * CELL_SIZE + CELL_SIZE / 2 + off.dy;
-            ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fill();
-        }
+        ctx.restore();
     }
 
     function drawRobot() {
         ctx.save();
         ctx.translate(robot.x * CELL_SIZE + CELL_SIZE/2, robot.y * CELL_SIZE + CELL_SIZE/2);
         ctx.rotate(robot.dir * Math.PI / 2);
-        ctx.fillStyle = "#8e44ad"; ctx.fillRect(-10, -10, 20, 20);
-        ctx.fillStyle = "#2c3e50"; ctx.fillRect(-13, -8, 3, 16); ctx.fillRect(10, -8, 3, 16); 
-        ctx.fillStyle = "#e74c3c"; ctx.beginPath(); ctx.arc(0, -7, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "white"; ctx.font = "bold 8px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("GO", 0, 2);
+        ctx.fillStyle = "#0f6cbd"; ctx.fillRect(-14, -14, 28, 28);
+        ctx.fillStyle = "#242424"; ctx.fillRect(-18, -11, 4, 22); ctx.fillRect(14, -11, 4, 22); 
+        ctx.fillStyle = "#ffb900"; ctx.beginPath(); ctx.arc(0, -10, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "white"; ctx.font = "700 10px 'Segoe UI', Arial, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("GO", 0, 3);
         ctx.restore();
     }
 
     function draw() { drawMaze(); drawPath(); drawRobot(); }
 
     function executeAlgorithmicStep() {
-        if (isFinished) return;
+        if (isFinished || isStepping) return;
+        isStepping = true;
         highlightLine('line-loop');
 
         let rightDir = (robot.dir + 1) % 4;
         let rx = robot.x + dx[rightDir]; let ry = robot.y + dy[rightDir];
 
-        setTimeout(() => highlightLine('line-check-right'), 50);
+        scheduleStep(() => highlightLine('line-check-right'), 50);
 
-        setTimeout(() => {
+        scheduleStep(() => {
             if (maze[ry] && maze[ry][rx] !== 1) { 
                 highlightLine('line-turn-right');
                 robot.dir = rightDir;
-                setTimeout(() => {
+                scheduleStep(() => {
                     highlightLine('line-move-1');
                     robot.x += dx[robot.dir]; robot.y += dy[robot.dir];
-                    statusEl.innerText = "Bên phải trống -> Quay phải & Tiến.";
+                    setStatus("Bên phải trống → Quay phải & Tiến.", isRunning ? "running" : "info");
                     finishStepAction();
                 }, 120);
             } else {
                 highlightLine('line-check-front');
                 let fx = robot.x + dx[robot.dir]; let fy = robot.y + dy[robot.dir];
-                setTimeout(() => {
+                scheduleStep(() => {
                     if (maze[fy] && maze[fy][fx] !== 1) { 
                         highlightLine('line-move-2');
                         robot.x += dx[robot.dir]; robot.y += dy[robot.dir];
-                        statusEl.innerText = "Phía trước trống -> Tiến 1 bước.";
+                        setStatus("Phía trước trống → Tiến 1 bước.", isRunning ? "running" : "info");
                         finishStepAction();
                     } else { 
                         highlightLine('line-else');
                         robot.dir = (robot.dir + 3) % 4; 
-                        statusEl.innerText = "Bị chặn -> Quay trái 90°.";
+                        setStatus("Bị chặn → Quay trái 90°.", isRunning ? "running" : "info");
                         finishStepAction();
                     }
                 }, 120);
@@ -244,29 +784,31 @@
     }
 
     function finishStepAction() {
+        isStepping = false;
         pathHistory.push({ x: robot.x, y: robot.y, dir: robot.dir });
         if (maze[robot.y][robot.x] === 3) {
-            isFinished = true; statusEl.innerText = "🎉 Robot đã tìm thấy lối ra!"; statusEl.style.color = "#27ae60";
-            clearInterval(intervalId); startBtn.disabled = false; generateBtn.disabled = false; stepBtn.disabled = true; isRunning = false; highlightLine(null);
+            isFinished = true;
+            setStatus("Robot đã tìm thấy lối ra!", "success");
+            clearScheduledSteps(); startBtn.disabled = false; generateBtn.disabled = false; stepBtn.disabled = true; isRunning = false; highlightLine(null);
         }
         draw();
     }
 
     function stepSimulation() {
-        if (isFinished) return;
-        if (isRunning) { clearInterval(intervalId); isRunning = false; startBtn.disabled = false; generateBtn.disabled = false; }
+        if (isFinished || isStepping) return;
+        if (isRunning) { clearScheduledSteps(); isRunning = false; startBtn.disabled = false; generateBtn.disabled = false; }
         executeAlgorithmicStep();
     }
 
     function startSimulation() {
-        if (isRunning || isFinished) return;
+        if (isRunning || isFinished || isStepping) return;
         startBtn.disabled = true; generateBtn.disabled = true; stepBtn.disabled = true; isRunning = true;
-        statusEl.innerText = "Robot đang chạy tự động..."; statusEl.style.color = "#e74c3c";
+        setStatus("Robot đang chạy tự động...", "running");
         intervalId = setInterval(executeAlgorithmicStep, 350);
     }
 
     function resetSimulation(updateText = true) {
-        clearInterval(intervalId);
+        clearScheduledSteps();
         for (let y = 0; y < rows; y++) {
             for (let x = 0; x < cols; x++) {
                 if (maze[y][x] === 2) {
@@ -280,7 +822,7 @@
         }
         pathHistory = [{ x: robot.x, y: robot.y, dir: robot.dir }];
         isRunning = false; isFinished = false; startBtn.disabled = false; generateBtn.disabled = false; stepBtn.disabled = false; highlightLine(null);
-        if(updateText) { statusEl.innerText = "Đã đặt lại. Hãy bấm Tiến hoặc Tự động."; statusEl.style.color = "#333"; }
+        if(updateText) { setStatus("Đã đặt lại. Hãy bấm Tiến 1 bước hoặc Tự động.", "neutral"); }
         draw();
     }
 

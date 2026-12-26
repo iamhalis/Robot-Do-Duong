@@ -5,112 +5,269 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Menu - Chọn Quy Tắc Mô Phỏng</title>
     <style>
+        :root {
+            --fluent-bg-canvas: #f3f3f3;
+            --fluent-bg-surface: #ffffff;
+            --fluent-bg-subtle: #f8f8f8;
+            --fluent-bg-brand-tint: #ebf3fc;
+            --fluent-brand: #0f6cbd;
+            --fluent-brand-hover: #115ea3;
+            --fluent-text-primary: #242424;
+            --fluent-text-secondary: #616161;
+            --fluent-border-subtle: #e5e5e5;
+            --fluent-border-hover: #0f6cbd;
+            --fluent-shadow-4: 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+            --fluent-shadow-16: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.10);
+            --fluent-radius-card: 8px;
+            --fluent-radius-control: 6px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
+            min-height: 100vh;
+            padding: 32px 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            height: 100vh;
-            /* Nền gradient huyền ảo */
-            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            background-color: var(--fluent-bg-canvas);
+            color: var(--fluent-text-primary);
             /* Con trỏ bự */
             cursor: url('cursor.png') 0 0, auto;
-            overflow: hidden;
+        }
+
+        .page-wrapper {
+            width: 100%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            background-color: var(--fluent-bg-brand-tint);
+            color: var(--fluent-brand);
+            border: 1px solid #cfe4fa;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            margin-bottom: 14px;
+        }
+
+        .brand-badge svg {
+            width: 14px;
+            height: 14px;
         }
 
         h1 {
-            color: #ffffff;
-            font-size: 36px;
-            margin-bottom: 50px;
-            text-transform: uppercase;
-            letter-spacing: 3px;
-            text-shadow: 2px 4px 10px rgba(0,0,0,0.3);
-            z-index: 10;
+            margin: 0 0 10px;
+            font-size: 32px;
+            font-weight: 600;
+            line-height: 1.25;
+            letter-spacing: -0.3px;
+            color: var(--fluent-text-primary);
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--fluent-text-secondary);
+            max-width: 520px;
         }
 
         .menu-container {
-            display: flex;
-            gap: 50px;
-            flex-wrap: wrap;
-            justify-content: center;
-            z-index: 10;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
         }
 
-        /* Hiệu ứng Liquid Glass (Thủy tinh lỏng) */
         .option-box {
+            position: relative;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 300px;
-            height: 300px;
-            
-            /* Màu kính trong suốt */
-            background: rgba(255, 255, 255, 0.1);
-            /* Làm mờ khung cảnh phía sau (blur) */
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            
-            /* Viền kính mỏng */
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            border-right: 1px solid rgba(255, 255, 255, 0.1);
-            
-            /* Đổ bóng đổ tạo khối */
-            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2);
-            
-            /* Bo góc */
-            border-radius: 30px;
-            
-            color: white;
-            font-size: 32px;
-            font-weight: bold;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 28px 24px 24px;
+            background-color: var(--fluent-bg-surface);
+            border: 1px solid var(--fluent-border-subtle);
+            border-radius: var(--fluent-radius-card);
+            box-shadow: var(--fluent-shadow-4);
+            color: var(--fluent-text-primary);
             text-decoration: none;
-            text-align: center;
-            line-height: 1.4;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            
+            transition: background-color 150ms cubic-bezier(0.33, 0, 0.67, 1),
+                        border-color 150ms cubic-bezier(0.33, 0, 0.67, 1),
+                        box-shadow 150ms cubic-bezier(0.33, 0, 0.67, 1),
+                        transform 150ms cubic-bezier(0.33, 0, 0.67, 1);
             /* Con trỏ bự khi chỉ vào nút */
             cursor: url('cursor.png') 0 0, pointer;
         }
 
-        /* Hiệu ứng sáng mờ bên trong kính */
-        .option-box::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 50%;
-            background: linear-gradient(to bottom, rgba(255,255,255,0.15), transparent);
-            border-top-left-radius: 30px;
-            border-top-right-radius: 30px;
-        }
-
         .option-box:hover {
-            transform: translateY(-15px);
-            background: rgba(255, 255, 255, 0.2);
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-color: var(--fluent-border-hover);
+            box-shadow: var(--fluent-shadow-16);
+            transform: translateY(-2px);
         }
 
-        /* Vòng tròn trang trí nền (Tùy chọn) */
-        .circle { position: absolute; border-radius: 50%; filter: blur(60px); z-index: 1; }
-        .c1 { width: 400px; height: 400px; background: #9b59b6; top: -100px; left: -100px; }
-        .c2 { width: 500px; height: 500px; background: #3498db; bottom: -150px; right: -150px; }
+        .option-box:active {
+            transform: translateY(0);
+            background-color: var(--fluent-bg-subtle);
+        }
+
+        .option-box:focus-visible {
+            outline: 2px solid var(--fluent-brand);
+            outline-offset: 2px;
+        }
+
+        .icon-tile {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--fluent-radius-control);
+            background-color: var(--fluent-bg-brand-tint);
+            color: var(--fluent-brand);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            transition: background-color 150ms ease, color 150ms ease;
+        }
+
+        .option-box:hover .icon-tile {
+            background-color: var(--fluent-brand);
+            color: #ffffff;
+        }
+
+        .icon-tile svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--fluent-text-primary);
+            margin: 0 0 8px;
+        }
+
+        .card-desc {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--fluent-text-secondary);
+            margin: 0 0 24px;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 14px;
+            border-top: 1px solid #f0f0f0;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--fluent-brand);
+        }
+
+        .card-footer svg {
+            width: 16px;
+            height: 16px;
+            transition: transform 150ms ease;
+        }
+
+        .option-box:hover .card-footer {
+            color: var(--fluent-brand-hover);
+        }
+
+        .option-box:hover .card-footer svg {
+            transform: translateX(3px);
+        }
+
+        @media (max-width: 640px) {
+            .menu-container {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <!-- Trang trí nền -->
-    <div class="circle c1"></div>
-    <div class="circle c2"></div>
+    <main class="page-wrapper">
+        <header class="header">
+            <div class="brand-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="8" width="16" height="12" rx="2"></rect>
+                    <path d="M12 8V4"></path>
+                    <circle cx="12" cy="3" r="1"></circle>
+                    <circle cx="9" cy="14" r="1"></circle>
+                    <circle cx="15" cy="14" r="1"></circle>
+                </svg>
+                <span>Mô phỏng Robot Dò Đường</span>
+            </div>
+            <h1>Chọn quy tắc mô phỏng</h1>
+            <p class="subtitle">Quan sát cách robot lần theo tường và tìm lối ra trong mê cung theo từng thuật toán.</p>
+        </header>
 
-    <h1>CHỌN QUY TẮC MÔ PHỎNG</h1>
-    
-    <div class="menu-container">
-        <a href="quy-tac-tay-trai.html" class="option-box">QUY TẮC<br>TAY TRÁI</a>
-        <a href="quy-tac-tay-phai.html" class="option-box">QUY TẮC<br>TAY PHẢI</a>
-    </div>
+        <section class="menu-container" aria-label="Danh sách quy tắc mô phỏng">
+            <a href="quy-tac-tay-trai.html" class="option-box">
+                <div>
+                    <div class="icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 20V11a2 2 0 0 0-2-2H5"></path>
+                            <path d="M9 5 5 9l4 4"></path>
+                        </svg>
+                    </div>
+                    <h2 class="card-title">Quy tắc tay trái</h2>
+                    <p class="card-desc">Luôn bám theo tường bên trái và ưu tiên rẽ trái mỗi khi không có chướng ngại vật.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Mở mô phỏng</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14"></path>
+                        <path d="m13 6 6 6-6 6"></path>
+                    </svg>
+                </div>
+            </a>
+
+            <a href="quy-tac-tay-phai.html" class="option-box">
+                <div>
+                    <div class="icon-tile" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 20V11a2 2 0 0 1 2-2h10"></path>
+                            <path d="m15 5 4 4-4 4"></path>
+                        </svg>
+                    </div>
+                    <h2 class="card-title">Quy tắc tay phải</h2>
+                    <p class="card-desc">Luôn bám theo tường bên phải và ưu tiên rẽ phải mỗi khi không có chướng ngại vật.</p>
+                </div>
+                <div class="card-footer">
+                    <span>Mở mô phỏng</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14"></path>
+                        <path d="m13 6 6 6-6 6"></path>
+                    </svg>
+                </div>
+            </a>
+        </section>
+    </main>
 
 </body>
 </html>
