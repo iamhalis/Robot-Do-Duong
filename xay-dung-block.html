@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghép Block kiểu Scratch - Robot Dò Đường</title>
+    <style>
+        :root {
+            --bg-canvas: #f3f4f6;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-subtle: #e5e7eb;
+            --border-control: #d1d5db;
+            --shadow-card: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+
+            /* Scratch Block Colors */
+            --sc-event: #ffbf00;
+            --sc-event-dark: #cc9900;
+            --sc-motion: #4c97ff;
+            --sc-motion-dark: #3373cc;
+            --sc-control: #ffab19;
+            --sc-control-dark: #cf8b17;
+            --sc-sensing: #5cb1d6;
+            --sc-sensing-dark: #2e8eb8;
+            --sc-accent: #7c3aed;
+            --sc-green: #16a34a;
+            --sc-green-dark: #15803d;
+            --sc-red: #dc2626;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Tahoma, sans-serif;
+            margin: 0;
+            padding: 12px 14px;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            max-width: 1580px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Top bar */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            box-shadow: var(--shadow-card);
+            padding: 9px 14px;
+        }
+
+        .top-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+            color: var(--text-primary);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-control);
+            border-radius: 6px;
+            padding: 5px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .back-btn:hover { background: #f3f4f6; }
+        .back-btn svg { width: 14px; height: 14px; }
+
+        h1 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .badge-scratch {
+            padding: 3px 10px;
+            border-radius: 9999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #6d28d9;
+            background: #f3e8ff;
+            border: 1px solid #d8b4fe;
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .nav-pill {
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 9999px;
+            border: 1px solid var(--border-control);
+            color: var(--text-secondary);
+            background: var(--bg-subtle);
+        }
+        .nav-pill:hover {
+            color: #0f6cbd;
+            border-color: #0f6cbd;
+            background: #ebf3fc;
+        }
+
+        /* 3-Column IDE Grid */
+        .ide-grid {
+            display: grid;
+            grid-template-columns: 224px minmax(320px, 1fr) 568px;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            box-shadow: var(--shadow-card);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .panel-hint {
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        /* Palette Categories */
+        .palette-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .cat-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #374151;
+            margin-top: 2px;
+        }
+
+        .cat-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .palette-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #ffffff;
+            cursor: grab;
+            user-select: none;
+            border: 1px solid rgba(0,0,0,0.16);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.14);
+            transition: transform 110ms ease, filter 110ms ease;
+            text-align: left;
+            width: 100%;
+        }
+
+        .palette-item:hover {
+            filter: brightness(1.05);
+            transform: translateY(-1px);
+        }
+
+        .palette-item:active {
+            cursor: grabbing;
+            transform: translateY(0);
+        }
+
+        .palette-item.motion { background: var(--sc-motion); border-color: var(--sc-motion-dark); }
+        .palette-item.control { background: var(--sc-control); border-color: var(--sc-control-dark); }
+
+        .sensing-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .sensing-chip {
+            font-size: 11px;
+            font-weight: 600;
+            color: #ffffff;
+            background: var(--sc-sensing);
+            border: 1px solid var(--sc-sensing-dark);
+            border-radius: 9999px;
+            padding: 3px 8px;
+        }
+
+        /* Workspace */
+        .workspace-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preset-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        select.compact-select {
+            padding: 5px 8px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 1px solid var(--border-control);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .mini-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 9px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 1px solid var(--border-control);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+        .mini-btn:hover { background: #f3f4f6; }
+        .mini-btn.danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+        .mini-btn.danger:hover { background: #fee2e2; }
+        .mini-btn.active { color: #6d28d9; border-color: #c4b5fd; background: #f5f3ff; }
+
+        .workspace-canvas {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 16px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 14px;
+            min-height: 440px;
+            max-height: 580px;
+            overflow-y: auto;
+        }
+
+        /* Scratch Jigsaw Blocks in Workspace */
+        .hat-block {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--sc-event);
+            color: #422006;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 9px 18px 8px 14px;
+            border-radius: 18px 18px 6px 6px;
+            border: 1.5px solid var(--sc-event-dark);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+            margin-bottom: 2px;
+        }
+
+        .hat-block::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 18px;
+            width: 24px;
+            height: 6px;
+            background: var(--sc-event);
+            border: 1.5px solid var(--sc-event-dark);
+            border-top: none;
+            border-radius: 0 0 4px 4px;
+            z-index: 2;
+        }
+
+        .block-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-height: 38px;
+            padding: 8px 6px 8px 6px;
+            border-radius: 6px;
+            border: 2px dashed transparent;
+            transition: background-color 120ms ease, border-color 120ms ease;
+        }
+
+        .block-list.root-list {
+            padding-top: 10px;
+            min-height: 320px;
+        }
+
+        .block-list.selected-target {
+            border-color: #a78bfa;
+            background-color: rgba(124, 58, 237, 0.05);
+        }
+
+        .block-list.drag-over {
+            border-color: #2563eb;
+            background-color: rgba(37, 99, 235, 0.09);
+        }
+
+        .empty-slot-msg {
+            font-size: 11.5px;
+            color: #64748b;
+            font-style: italic;
+            padding: 8px 10px;
+            border-radius: 5px;
+            border: 1px dashed #cbd5e1;
+            background: rgba(255,255,255,0.65);
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .selected-target > .empty-slot-msg {
+            border-color: #7c3aed;
+            color: #5b21b6;
+            background: #f5f3ff;
+        }
+
+        .drop-indicator {
+            height: 5px;
+            border-radius: 9999px;
+            background: #2563eb;
+            margin: 1px 0;
+            box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
+            pointer-events: none;
+        }
+
+        .sb-block {
+            position: relative;
+            border-radius: 6px;
+            user-select: none;
+            transition: box-shadow 120ms ease, transform 120ms ease;
+        }
+
+        .sb-block.dragging {
+            opacity: 0.45;
+        }
+
+        .sb-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 6px 8px 6px 10px;
+            border-radius: 6px;
+            color: #ffffff;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: grab;
+            border: 1.5px solid rgba(0,0,0,0.18);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+        }
+
+        .sb-block.motion > .sb-header {
+            background: var(--sc-motion);
+            border-color: var(--sc-motion-dark);
+        }
+
+        .sb-block.control > .sb-header {
+            background: var(--sc-control);
+            border-color: var(--sc-control-dark);
+            border-radius: 6px 6px 6px 0;
+        }
+
+        .sb-block.control-flat > .sb-header {
+            background: #e11d48;
+            border-color: #be123c;
+        }
+
+        .sb-label-wrap {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .sb-input-num {
+            width: 44px;
+            padding: 1px 4px;
+            border-radius: 9999px;
+            border: 1.5px solid rgba(0,0,0,0.2);
+            background: #ffffff;
+            color: #1f2937;
+            font-weight: 700;
+            font-size: 12px;
+            text-align: center;
+            font-family: inherit;
+        }
+
+        .sb-select-cond {
+            padding: 2px 6px;
+            border-radius: 9999px;
+            border: 1.5px solid var(--sc-sensing-dark);
+            background: var(--sc-sensing);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 11.5px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .sb-select-cond option {
+            background: #ffffff;
+            color: #1f2937;
+        }
+
+        .sb-actions {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .sb-act-btn {
+            border: none;
+            background: rgba(255,255,255,0.22);
+            color: #ffffff;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            line-height: 1;
+        }
+        .sb-act-btn:hover { background: rgba(255,255,255,0.38); }
+        .sb-act-btn.del:hover { background: #dc2626; }
+
+        /* C-block body */
+        .sb-c-body {
+            margin-left: 0;
+            padding-left: 14px;
+            border-left: 10px solid var(--sc-control);
+            background: rgba(255, 171, 25, 0.05);
+            position: relative;
+        }
+
+        .sb-mid-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--sc-control);
+            border: 1.5px solid var(--sc-control-dark);
+            border-left: none;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 10px 4px 10px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .sb-footer {
+            height: 14px;
+            background: var(--sc-control);
+            border: 1.5px solid var(--sc-control-dark);
+            border-top: none;
+            border-radius: 0 4px 6px 6px;
+        }
+
+        /* Execution highlight */
+        .sb-block.exec-active > .sb-header {
+            box-shadow: 0 0 0 3px #facc15, 0 0 14px rgba(250, 204, 21, 0.75);
+            transform: scale(1.01);
+            z-index: 3;
+        }
+
+        .exec-badge {
+            font-size: 10px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 9999px;
+            background: #fef08a;
+            color: #422006;
+            display: none;
+            white-space: nowrap;
+        }
+        .exec-badge.show { display: inline-block; }
+        .exec-badge.true { background: #22c55e; color: #052e16; }
+        .exec-badge.false { background: #ef4444; color: #ffffff; }
+
+        /* Pseudocode preview drawer */
+        .pseudo-box {
+            display: none;
+            background: #1e293b;
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .pseudo-box.show { display: block; }
+
+        /* Right Stage */
+        .stage-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .canvas-frame {
+            background: #f8fafc;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .canvas-frame.shake {
+            animation: bumpShake 0.3s ease;
+        }
+
+        @keyframes bumpShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .controls {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .ctrl-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 12px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 700;
+            border-radius: 6px;
+            border: 1px solid var(--border-control);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+        .ctrl-btn:hover:not(:disabled) { background: #f3f4f6; }
+        .ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        #runBtn {
+            background: var(--sc-green);
+            border-color: var(--sc-green-dark);
+            color: #ffffff;
+        }
+        #runBtn:hover:not(:disabled) { background: var(--sc-green-dark); }
+        #runBtn.running { background: #d97706; border-color: #b45309; }
+
+        #fastRunBtn {
+            background: #ea580c;
+            border-color: #c2410c;
+            color: #ffffff;
+        }
+        #fastRunBtn:hover:not(:disabled) { background: #c2410c; }
+        #fastRunBtn.running { background: #9a3412; border-color: #7c2d12; }
+
+        #stepBtn {
+            background: #eff6ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+        }
+        #stepBtn:hover:not(:disabled) { background: #dbeafe; }
+
+        .speed-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+        }
+
+        .seg-btn {
+            padding: 3px 8px;
+            font-size: 11.5px;
+            font-weight: 600;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            background: #f3f4f6;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .seg-btn.active {
+            background: #e0f2fe;
+            border-color: #38bdf8;
+            color: #0369a1;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .stat-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 6px 8px;
+            text-align: center;
+        }
+        .stat-label { font-size: 10.5px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; }
+        .stat-value { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+
+        #status {
+            min-height: 40px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            line-height: 1.4;
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid #3b82f6;
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+        #status.success { background: #dcfce7; border-color: #86efac; border-left-color: #16a34a; color: #14532d; }
+        #status.error { background: #fee2e2; border-color: #fca5a5; border-left-color: #dc2626; color: #7f1d1d; }
+        #status.warn { background: #fef3c7; border-color: #fcd34d; border-left-color: #d97706; color: #78350f; }
+
+        .log-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            padding: 6px 8px;
+            max-height: 130px;
+            overflow-y: auto;
+            font-size: 11.5px;
+            line-height: 1.45;
+        }
+        .log-empty { color: var(--text-secondary); font-style: italic; }
+        .log-entry {
+            padding: 3px 4px;
+            border-bottom: 1px solid #ececec;
+            display: flex;
+            gap: 6px;
+        }
+        .log-entry:last-child { border-bottom: none; }
+        .log-entry.latest { background: #f3e8ff; border-radius: 4px; font-weight: 600; }
+        .log-num { color: #7c3aed; font-weight: 700; flex-shrink: 0; }
+
+        @media (max-width: 1100px) {
+            .ide-grid {
+                grid-template-columns: 230px 1fr;
+            }
+            .stage-panel {
+                grid-column: 1 / -1;
+            }
+        }
+        @media (max-width: 720px) {
+            .ide-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <header class="top-bar">
+        <div class="top-left">
+            <a href="index.html" class="back-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"></path>
+                </svg>
+                <span>Menu</span>
+            </a>
+            <h1>Xây dựng thuật toán cho Robot</h1>
+            <span class="badge-scratch">🧩 Kiểu Scratch</span>
+        </div>
+        <nav class="mode-switch" aria-label="Chuyển chế độ">
+            <a href="quy-tac-tay-trai.html" class="nav-pill">← Tay trái</a>
+            <a href="quy-tac-tay-phai.html" class="nav-pill">→ Tay phải</a>
+        </nav>
+    </header>
+
+    <main class="ide-grid">
+        <!-- Column 1: Palette -->
+        <aside class="panel" aria-label="Kho khối lệnh">
+            <h2 class="panel-title"><span>Kho khối lệnh</span></h2>
+            <p class="panel-hint">Kéo thả vào khung giữa <strong>hoặc bấm</strong> để thêm vào vùng đang chọn.</p>
+
+            <div class="palette-group">
+                <div class="cat-header"><span class="cat-dot" style="background:var(--sc-motion)"></span>Di chuyển</div>
+                <button type="button" class="palette-item motion" draggable="true" data-type="move" onclick="addBlockToSelected('move')">↑ Tiến 1 bước</button>
+                <button type="button" class="palette-item motion" draggable="true" data-type="turn_left" onclick="addBlockToSelected('turn_left')">↺ Quay trái 90°</button>
+                <button type="button" class="palette-item motion" draggable="true" data-type="turn_right" onclick="addBlockToSelected('turn_right')">↻ Quay phải 90°</button>
+                <button type="button" class="palette-item motion" draggable="true" data-type="turn_back" onclick="addBlockToSelected('turn_back')">⇄ Quay ngược 180°</button>
+            </div>
+
+            <div class="palette-group">
+                <div class="cat-header"><span class="cat-dot" style="background:var(--sc-control)"></span>Điều khiển</div>
+                <button type="button" class="palette-item control" draggable="true" data-type="repeat_until" onclick="addBlockToSelected('repeat_until')">🔁 Lặp đến khi tới EXIT</button>
+                <button type="button" class="palette-item control" draggable="true" data-type="repeat_n" onclick="addBlockToSelected('repeat_n')">🔁 Lặp lại [3] lần</button>
+                <button type="button" class="palette-item control" draggable="true" data-type="if" onclick="addBlockToSelected('if')">❓ Nếu ... thì ...</button>
+                <button type="button" class="palette-item control" draggable="true" data-type="if_else" onclick="addBlockToSelected('if_else')">🔀 Nếu ... thì ... Ngược lại</button>
+                <button type="button" class="palette-item" style="background:#e11d48;border-color:#be123c;" draggable="true" data-type="stop" onclick="addBlockToSelected('stop')">⛔ Dừng chương trình</button>
+            </div>
+
+            <div class="palette-group">
+                <div class="cat-header"><span class="cat-dot" style="background:var(--sc-sensing)"></span>Điều kiện cảm biến</div>
+                <p class="panel-hint">Chọn bên trong khối <strong>Nếu</strong>:</p>
+                <div class="sensing-chips">
+                    <span class="sensing-chip">bên trái trống</span>
+                    <span class="sensing-chip">bên phải trống</span>
+                    <span class="sensing-chip">phía trước trống</span>
+                    <span class="sensing-chip">bị tường chặn</span>
+                    <span class="sensing-chip">đang ở EXIT</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Column 2: Block Workspace -->
+        <section class="panel" aria-label="Khu vực ghép khối">
+            <div class="workspace-toolbar">
+                <div class="preset-row">
+                    <label for="presetSelect" style="font-size:12px;font-weight:700;color:var(--text-secondary);">Mẫu:</label>
+                    <select id="presetSelect" class="compact-select" onchange="loadPreset(this.value)">
+                        <option value="">-- Chọn mẫu gợi ý --</option>
+                        <option value="empty">Trống (Tự ghép)</option>
+                        <option value="basic_l">Bài 1: Đường chữ L (dùng Lặp)</option>
+                        <option value="basic_z">Bài 2: Góc chữ Z</option>
+                        <option value="left_hand">Thuật toán: Quy tắc tay trái</option>
+                        <option value="right_hand">Thuật toán: Quy tắc tay phải</option>
+                    </select>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" id="pseudoToggleBtn" class="mini-btn" onclick="togglePseudo()">Xem mã giả</button>
+                    <button type="button" class="mini-btn danger" onclick="clearWorkspace()">Xóa hết</button>
+                </div>
+            </div>
+
+            <div id="pseudoBox" class="pseudo-box" aria-label="Mã giả tương ứng"></div>
+
+            <div class="workspace-canvas" id="workspaceCanvas">
+                <div class="hat-block">🏁 Khi bấm Chạy</div>
+                <div id="rootBlockList" class="block-list root-list selected-target"></div>
+            </div>
+
+            <p class="panel-hint" id="targetHint">💡 Đang chọn vùng chèn: <strong>Thân chương trình chính</strong>. Bấm vào ô trống bên trong <em>Lặp</em> hoặc <em>Nếu</em> để chèn khối lồng nhau.</p>
+        </section>
+
+        <!-- Column 3: Maze Stage -->
+        <section class="panel stage-panel" aria-label="Sân khấu mê cung">
+            <div class="stage-top">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <label for="mapSelect" style="font-size:12px;font-weight:700;color:var(--text-secondary);">Bản đồ:</label>
+                    <select id="mapSelect" class="compact-select" onchange="changeMap(this.value)">
+                        <option value="obstacles_13x9">Nhiều vật chắn (13×9)</option>
+                        <option value="rand_15x11">Mê cung rất lớn (15×11 - ngẫu nhiên)</option>
+                        <option value="rand_13x9">Mê cung nhiều vật chắn (13×9 - ngẫu nhiên)</option>
+                        <option value="rand_11x9">Mê cung lớn (11×9 - ngẫu nhiên)</option>
+                        <option value="rand_9x7">Mê cung vừa (9×7 - ngẫu nhiên)</option>
+                        <option value="lesson2">Bài 2: Góc chữ Z (7×5)</option>
+                        <option value="lesson1">Bài 1: Đường chữ L (6×5)</option>
+                    </select>
+                </div>
+                <button type="button" id="newMazeBtn" class="mini-btn" onclick="initRandomMaze()" style="display:none;">🔄 Mê cung mới</button>
+            </div>
+
+            <div class="canvas-frame" id="canvasFrame">
+                <canvas id="mazeCanvas" title="Bấm vào ô bên trong để thêm hoặc bỏ vật chắn"></canvas>
+            </div>
+            <p class="panel-hint" style="text-align:center;margin-top:-4px;">💡 Bấm trực tiếp vào ô bên trong bản đồ để tự <strong>thêm / bỏ vật chắn</strong>.</p>
+
+            <div class="controls">
+                <button type="button" id="runBtn" class="ctrl-btn" onclick="toggleRun()">▶ Chạy</button>
+                <button type="button" id="fastRunBtn" class="ctrl-btn" onclick="toggleFastRun()">⚡ Tự động nhanh</button>
+                <button type="button" id="stepBtn" class="ctrl-btn" onclick="stepProgram()">⏭ Bước tiếp</button>
+                <button type="button" id="resetBtn" class="ctrl-btn" onclick="resetRun(true)">↺ Đặt lại</button>
+            </div>
+
+            <div class="speed-row">
+                <span>Tốc độ:</span>
+                <button type="button" class="seg-btn" data-speed="700" onclick="setSpeed(700, this)">Chậm</button>
+                <button type="button" class="seg-btn" data-speed="320" onclick="setSpeed(320, this)">Vừa</button>
+                <button type="button" class="seg-btn active" data-speed="130" onclick="setSpeed(130, this)">Nhanh</button>
+                <button type="button" class="seg-btn" data-speed="40" onclick="setSpeed(40, this)">Siêu nhanh</button>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-label">Khối lệnh</div>
+                    <div id="statBlocks" class="stat-value">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Bước chạy</div>
+                    <div id="statSteps" class="stat-value">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Đụng tường</div>
+                    <div id="statBumps" class="stat-value">0</div>
+                </div>
+            </div>
+
+            <div id="status" role="status" aria-live="polite">Hãy ghép khối ở khung giữa (hoặc chọn Mẫu gợi ý) rồi bấm <strong>Chạy</strong>!</div>
+
+            <div>
+                <div style="font-size:11.5px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;margin-bottom:4px;">Nhật ký thực thi</div>
+                <div id="logBox" class="log-box">
+                    <div class="log-empty">Chưa có lệnh nào được chạy.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    // ---------- Condition Definitions ----------
+    const CONDITIONS = [
+        { id: 'left_open', label: 'bên trái trống', side: 'left', expectOpen: true },
+        { id: 'left_wall', label: 'bên trái có tường', side: 'left', expectOpen: false },
+        { id: 'right_open', label: 'bên phải trống', side: 'right', expectOpen: true },
+        { id: 'right_wall', label: 'bên phải có tường', side: 'right', expectOpen: false },
+        { id: 'front_open', label: 'phía trước trống', side: 'front', expectOpen: true },
+        { id: 'front_wall', label: 'phía trước có tường', side: 'front', expectOpen: false },
+        { id: 'at_exit', label: 'đang ở lối ra (EXIT)', side: null },
+        { id: 'not_exit', label: 'chưa đến EXIT', side: null }
+    ];
+
+    function condLabel(id) {
+        const c = CONDITIONS.find(x => x.id === id);
+        return c ? c.label : id;
+    }
+
+    // ---------- Block Data Model ----------
+    let nextBlockId = 1;
+    function createBlock(type, opts = {}) {
+        const id = 'b' + (nextBlockId++);
+        if (type === 'repeat_n') {
+            return { id, type, count: opts.count || 3, body: opts.body || [] };
+        }
+        if (type === 'repeat_until') {
+            return { id, type, body: opts.body || [] };
+        }
+        if (type === 'if') {
+            return { id, type, cond: opts.cond || 'front_open', body: opts.body || [] };
+        }
+        if (type === 'if_else') {
+            return { id, type, cond: opts.cond || 'left_open', body: opts.body || [], elseBody: opts.elseBody || [] };
+        }
+        return { id, type };
+    }
+
+    let program = [];
+    // Selected insertion target: { parentId: null|'bX', slot: 'body'|'elseBody' }
+    let selectedTarget = { parentId: null, slot: 'body', label: 'Thân chương trình chính' };
+
+    // Highlight state during execution
+    let activeBlockId = null;
+    let activeBadge = null; // { text, kind }
+
+    function findBlockById(id, list = program) {
+        for (let i = 0; i < list.length; i++) {
+            const b = list[i];
+            if (b.id === id) return { block: b, list, index: i };
+            if (b.body) {
+                const res = findBlockById(id, b.body);
+                if (res) return res;
+            }
+            if (b.elseBody) {
+                const res = findBlockById(id, b.elseBody);
+                if (res) return res;
+            }
+        }
+        return null;
+    }
+
+    function getTargetList(parentId, slot) {
+        if (!parentId) return program;
+        const found = findBlockById(parentId);
+        if (!found) return program;
+        if (slot === 'elseBody' && found.block.elseBody) return found.block.elseBody;
+        if (found.block.body) return found.block.body;
+        return program;
+    }
+
+    function countBlocks(list = program) {
+        let total = 0;
+        for (const b of list) {
+            total++;
+            if (b.body) total += countBlocks(b.body);
+            if (b.elseBody) total += countBlocks(b.elseBody);
+        }
+        return total;
+    }
+
+    function isDescendant(ancestorId, possibleChildId) {
+        if (ancestorId === possibleChildId) return true;
+        const found = findBlockById(ancestorId);
+        if (!found) return false;
+        if (found.block.body && findBlockById(possibleChildId, found.block.body)) return true;
+        if (found.block.elseBody && findBlockById(possibleChildId, found.block.elseBody)) return true;
+        return false;
+    }
+
+    function setSelectedTarget(parentId, slot, label) {
+        selectedTarget = { parentId, slot, label };
+        document.getElementById('targetHint').innerHTML = `💡 Đang chọn vùng chèn: <strong>${label}</strong>. Bấm khối ở cột trái để thêm vào đây.`;
+        renderWorkspace();
+    }
+
+    function addBlockToSelected(type) {
+        stopRun();
+        const b = createBlock(type);
+        const list = getTargetList(selectedTarget.parentId, selectedTarget.slot);
+        list.push(b);
+        if (['repeat_n', 'repeat_until', 'if', 'if_else'].includes(type)) {
+            const labelMap = {
+                repeat_n: 'trong vòng Lặp lại',
+                repeat_until: 'trong vòng Lặp đến EXIT',
+                if: 'trong nhánh Nếu ... thì',
+                if_else: 'trong nhánh Nếu ... thì'
+            };
+            selectedTarget = { parentId: b.id, slot: 'body', label: labelMap[type] };
+            document.getElementById('targetHint').innerHTML = `💡 Đang chọn vùng chèn: <strong>${selectedTarget.label}</strong>.`;
+        }
+        renderWorkspace();
+        setStatus('Đã thêm khối mới! Bấm "Chạy" hoặc "Bước tiếp" để kiểm thử.', 'info');
+    }
+
+    function removeBlock(id) {
+        stopRun();
+        const found = findBlockById(id);
+        if (!found) return;
+        found.list.splice(found.index, 1);
+        if (selectedTarget.parentId === id || (selectedTarget.parentId && !findBlockById(selectedTarget.parentId))) {
+            selectedTarget = { parentId: null, slot: 'body', label: 'Thân chương trình chính' };
+            document.getElementById('targetHint').innerHTML = `💡 Đang chọn vùng chèn: <strong>Thân chương trình chính</strong>.`;
+        }
+        renderWorkspace();
+    }
+
+    function moveBlock(id, delta) {
+        stopRun();
+        const found = findBlockById(id);
+        if (!found) return;
+        const ni = found.index + delta;
+        if (ni < 0 || ni >= found.list.length) return;
+        const [item] = found.list.splice(found.index, 1);
+        found.list.splice(ni, 0, item);
+        renderWorkspace();
+    }
+
+    function clearWorkspace() {
+        stopRun();
+        program = [];
+        selectedTarget = { parentId: null, slot: 'body', label: 'Thân chương trình chính' };
+        document.getElementById('targetHint').innerHTML = `💡 Đang chọn vùng chèn: <strong>Thân chương trình chính</strong>.`;
+        document.getElementById('presetSelect').value = '';
+        resetRun(false);
+        renderWorkspace();
+        setStatus('Đã xóa hết khối. Hãy bắt đầu ghép lại từ đầu!', 'info');
+    }
+
+    // ---------- Drag & Drop ----------
+    let dragPayload = null; // { kind: 'new', type } OR { kind: 'existing', id }
+
+    function clearDropIndicators() {
+        document.querySelectorAll('.drop-indicator').forEach(el => el.remove());
+        document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+    }
+
+    function setupPaletteDrag() {
+        document.querySelectorAll('.palette-item').forEach(btn => {
+            btn.addEventListener('dragstart', (e) => {
+                dragPayload = { kind: 'new', type: btn.dataset.type };
+                e.dataTransfer.effectAllowed = 'copy';
+                e.dataTransfer.setData('text/plain', btn.dataset.type);
+            });
+            btn.addEventListener('dragend', () => {
+                dragPayload = null;
+                clearDropIndicators();
+            });
+        });
+    }
+
+    function getDropIndex(containerEl, clientY) {
+        const directChildren = Array.from(containerEl.children).filter(el => el.classList.contains('sb-block'));
+        for (let i = 0; i < directChildren.length; i++) {
+            const rect = directChildren[i].getBoundingClientRect();
+            if (clientY < rect.top + rect.height / 2) {
+                return i;
+            }
+        }
+        return directChildren.length;
+    }
+
+    function attachDropHandlers(listEl, parentId, slot) {
+        listEl.addEventListener('dragover', (e) => {
+            if (!dragPayload) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (dragPayload.kind === 'existing' && parentId && isDescendant(dragPayload.id, parentId)) {
+                return;
+            }
+            clearDropIndicators();
+            listEl.classList.add('drag-over');
+            const idx = getDropIndex(listEl, e.clientY);
+            const bar = document.createElement('div');
+            bar.className = 'drop-indicator';
+            const directChildren = Array.from(listEl.children).filter(el => el.classList.contains('sb-block'));
+            if (idx < directChildren.length) {
+                listEl.insertBefore(bar, directChildren[idx]);
+            } else {
+                listEl.appendChild(bar);
+            }
+        });
+
+        listEl.addEventListener('drop', (e) => {
+            if (!dragPayload) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const targetIdx = getDropIndex(listEl, e.clientY);
+            const destList = getTargetList(parentId, slot);
+
+            if (dragPayload.kind === 'new') {
+                stopRun();
+                const newBlk = createBlock(dragPayload.type);
+                destList.splice(targetIdx, 0, newBlk);
+            } else if (dragPayload.kind === 'existing') {
+                if (parentId && isDescendant(dragPayload.id, parentId)) {
+                    clearDropIndicators();
+                    return;
+                }
+                const found = findBlockById(dragPayload.id);
+                if (!found) { clearDropIndicators(); return; }
+                stopRun();
+                let insertIdx = targetIdx;
+                if (found.list === destList && found.index < insertIdx) {
+                    insertIdx--;
+                }
+                const [moved] = found.list.splice(found.index, 1);
+                destList.splice(insertIdx, 0, moved);
+            }
+
+            dragPayload = null;
+            clearDropIndicators();
+            renderWorkspace();
+        });
+    }
+
+    // ---------- Rendering Blocks ----------
+    function renderBlockList(list, parentId, slot, isRoot = false) {
+        const container = document.createElement('div');
+        container.className = 'block-list' + (isRoot ? ' root-list' : '');
+        if (selectedTarget.parentId === parentId && selectedTarget.slot === slot) {
+            container.classList.add('selected-target');
+        }
+
+        const slotLabel = isRoot
+            ? 'Thân chương trình chính'
+            : (slot === 'elseBody' ? 'nhánh Ngược lại' : 'bên trong khối điều khiển');
+
+        container.addEventListener('click', (e) => {
+            if (e.target === container) {
+                e.stopPropagation();
+                setSelectedTarget(parentId, slot, slotLabel);
+            }
+        });
+
+        attachDropHandlers(container, parentId, slot);
+
+        if (list.length === 0) {
+            const empty = document.createElement('div');
+            empty.className = 'empty-slot-msg';
+            empty.textContent = isRoot
+                ? 'Kéo khối từ cột trái vào đây (hoặc bấm khối ở cột trái).'
+                : '+ Kéo hoặc bấm vào đây để thêm khối con';
+            empty.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setSelectedTarget(parentId, slot, slotLabel);
+            });
+            container.appendChild(empty);
+            return container;
+        }
+
+        list.forEach((b, idx) => {
+            container.appendChild(renderBlock(b, idx, list.length));
+        });
+        return container;
+    }
+
+    function renderBlock(b, index, siblingsLen) {
+        const el = document.createElement('div');
+        const cls = ['sb-block'];
+        if (['move', 'turn_left', 'turn_right', 'turn_back'].includes(b.type)) cls.push('motion');
+        else if (b.type === 'stop') cls.push('control-flat');
+        else cls.push('control');
+        if (activeBlockId === b.id) cls.push('exec-active');
+        el.className = cls.join(' ');
+        el.dataset.id = b.id;
+
+        const header = document.createElement('div');
+        header.className = 'sb-header';
+        header.draggable = true;
+
+        header.addEventListener('dragstart', (e) => {
+            // Do not start drag from input/select
+            if (['INPUT', 'SELECT', 'BUTTON'].includes(e.target.tagName)) {
+                e.preventDefault();
+                return;
+            }
+            e.stopPropagation();
+            dragPayload = { kind: 'existing', id: b.id };
+            el.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', b.id);
+        });
+        header.addEventListener('dragend', () => {
+            el.classList.remove('dragging');
+            dragPayload = null;
+            clearDropIndicators();
+        });
+
+        const labelWrap = document.createElement('div');
+        labelWrap.className = 'sb-label-wrap';
+
+        if (b.type === 'move') labelWrap.textContent = '↑ Tiến 1 bước';
+        else if (b.type === 'turn_left') labelWrap.textContent = '↺ Quay trái 90°';
+        else if (b.type === 'turn_right') labelWrap.textContent = '↻ Quay phải 90°';
+        else if (b.type === 'turn_back') labelWrap.textContent = '⇄ Quay ngược 180°';
+        else if (b.type === 'stop') labelWrap.textContent = '⛔ Dừng chương trình';
+        else if (b.type === 'repeat_until') labelWrap.textContent = '🔁 Lặp lại đến khi tới EXIT';
+        else if (b.type === 'repeat_n') {
+            labelWrap.appendChild(document.createTextNode('🔁 Lặp lại'));
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.min = '1';
+            inp.max = '50';
+            inp.value = b.count;
+            inp.className = 'sb-input-num';
+            inp.addEventListener('change', () => {
+                b.count = Math.max(1, Math.min(50, parseInt(inp.value, 10) || 1));
+                inp.value = b.count;
+                updatePseudo();
+            });
+            labelWrap.appendChild(inp);
+            labelWrap.appendChild(document.createTextNode('lần'));
+        } else if (b.type === 'if' || b.type === 'if_else') {
+            labelWrap.appendChild(document.createTextNode(b.type === 'if_else' ? '🔀 Nếu' : '❓ Nếu'));
+            const sel = document.createElement('select');
+            sel.className = 'sb-select-cond';
+            CONDITIONS.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.textContent = c.label;
+                if (b.cond === c.id) opt.selected = true;
+                sel.appendChild(opt);
+            });
+            sel.addEventListener('change', () => {
+                b.cond = sel.value;
+                updatePseudo();
+            });
+            labelWrap.appendChild(sel);
+            labelWrap.appendChild(document.createTextNode('thì'));
+        }
+
+        // Execution badge
+        const badge = document.createElement('span');
+        badge.className = 'exec-badge';
+        if (activeBlockId === b.id && activeBadge) {
+            badge.textContent = activeBadge.text;
+            badge.classList.add('show');
+            if (activeBadge.kind) badge.classList.add(activeBadge.kind);
+        }
+        labelWrap.appendChild(badge);
+
+        const actions = document.createElement('div');
+        actions.className = 'sb-actions';
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'sb-act-btn';
+        upBtn.title = 'Lên';
+        upBtn.textContent = '▲';
+        upBtn.disabled = index === 0;
+        upBtn.onclick = (e) => { e.stopPropagation(); moveBlock(b.id, -1); };
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'sb-act-btn';
+        downBtn.title = 'Xuống';
+        downBtn.textContent = '▼';
+        downBtn.disabled = index === siblingsLen - 1;
+        downBtn.onclick = (e) => { e.stopPropagation(); moveBlock(b.id, 1); };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'sb-act-btn del';
+        delBtn.title = 'Xóa khối';
+        delBtn.textContent = '×';
+        delBtn.onclick = (e) => { e.stopPropagation(); removeBlock(b.id); };
+
+        actions.append(upBtn, downBtn, delBtn);
+        header.append(labelWrap, actions);
+        el.appendChild(header);
+
+        // Nested bodies for C-blocks
+        if (['repeat_n', 'repeat_until', 'if', 'if_else'].includes(b.type)) {
+            const bodyWrap = document.createElement('div');
+            bodyWrap.className = 'sb-c-body';
+            bodyWrap.appendChild(renderBlockList(b.body, b.id, 'body', false));
+            el.appendChild(bodyWrap);
+
+            if (b.type === 'if_else') {
+                const midBar = document.createElement('div');
+                midBar.className = 'sb-mid-bar';
+                midBar.textContent = 'Ngược lại';
+                el.appendChild(midBar);
+                const elseWrap = document.createElement('div');
+                elseWrap.className = 'sb-c-body';
+                elseWrap.appendChild(renderBlockList(b.elseBody, b.id, 'elseBody', false));
+                el.appendChild(elseWrap);
+            }
+
+            const footer = document.createElement('div');
+            footer.className = 'sb-footer';
+            el.appendChild(footer);
+        }
+
+        return el;
+    }
+
+    function renderWorkspace() {
+        const root = document.getElementById('rootBlockList');
+        const rendered = renderBlockList(program, null, 'body', true);
+        root.replaceWith(rendered);
+        rendered.id = 'rootBlockList';
+        document.getElementById('statBlocks').textContent = countBlocks();
+        updatePseudo();
+    }
+
+    // ---------- Pseudocode Preview ----------
+    function blocksToPseudo(list, indent = 0) {
+        const pad = '  '.repeat(indent);
+        const lines = [];
+        for (const b of list) {
+            if (b.type === 'move') lines.push(pad + 'Tiến 1 bước');
+            else if (b.type === 'turn_left') lines.push(pad + 'Quay trái 90°');
+            else if (b.type === 'turn_right') lines.push(pad + 'Quay phải 90°');
+            else if (b.type === 'turn_back') lines.push(pad + 'Quay ngược 180°');
+            else if (b.type === 'stop') lines.push(pad + 'Dừng chương trình');
+            else if (b.type === 'repeat_until') {
+                lines.push(pad + 'Lặp lại cho đến khi đến EXIT:');
+                lines.push(...blocksToPseudo(b.body, indent + 1));
+            } else if (b.type === 'repeat_n') {
+                lines.push(pad + `Lặp lại ${b.count} lần:`);
+                lines.push(...blocksToPseudo(b.body, indent + 1));
+            } else if (b.type === 'if') {
+                lines.push(pad + `Nếu ${condLabel(b.cond)} thì:`);
+                lines.push(...blocksToPseudo(b.body, indent + 1));
+            } else if (b.type === 'if_else') {
+                lines.push(pad + `Nếu ${condLabel(b.cond)} thì:`);
+                lines.push(...blocksToPseudo(b.body, indent + 1));
+                lines.push(pad + 'Ngược lại:');
+                lines.push(...blocksToPseudo(b.elseBody, indent + 1));
+            }
+        }
+        return lines;
+    }
+
+    function updatePseudo() {
+        const box = document.getElementById('pseudoBox');
+        const lines = blocksToPseudo(program);
+        box.textContent = lines.length > 0
+            ? 'Khi bấm Chạy:\n' + lines.map(l => '  ' + l).join('\n')
+            : '(Chưa có khối lệnh nào)';
+    }
+
+    function togglePseudo() {
+        const box = document.getElementById('pseudoBox');
+        const btn = document.getElementById('pseudoToggleBtn');
+        box.classList.toggle('show');
+        btn.classList.toggle('active');
+    }
+
+    // ---------- Presets ----------
+    function loadPreset(name) {
+        if (!name) return;
+        stopRun();
+        if (name === 'empty') {
+            program = [];
+        } else if (name === 'basic_l') {
+            document.getElementById('mapSelect').value = 'lesson1';
+            changeMap('lesson1', false);
+            program = [
+                createBlock('repeat_n', { count: 3, body: [createBlock('move')] }),
+                createBlock('turn_right'),
+                createBlock('repeat_n', { count: 3, body: [createBlock('move')] })
+            ];
+        } else if (name === 'basic_z') {
+            document.getElementById('mapSelect').value = 'lesson2';
+            changeMap('lesson2', false);
+            program = [
+                createBlock('repeat_n', { count: 2, body: [createBlock('move')] }),
+                createBlock('turn_right'),
+                createBlock('repeat_n', { count: 2, body: [createBlock('move')] }),
+                createBlock('turn_left'),
+                createBlock('repeat_n', { count: 3, body: [createBlock('move')] })
+            ];
+        } else if (name === 'left_hand') {
+            program = [
+                createBlock('repeat_until', {
+                    body: [
+                        createBlock('if_else', {
+                            cond: 'left_open',
+                            body: [
+                                createBlock('turn_left'),
+                                createBlock('move')
+                            ],
+                            elseBody: [
+                                createBlock('if_else', {
+                                    cond: 'front_open',
+                                    body: [createBlock('move')],
+                                    elseBody: [createBlock('turn_right')]
+                                })
+                            ]
+                        })
+                    ]
+                })
+            ];
+        } else if (name === 'right_hand') {
+            program = [
+                createBlock('repeat_until', {
+                    body: [
+                        createBlock('if_else', {
+                            cond: 'right_open',
+                            body: [
+                                createBlock('turn_right'),
+                                createBlock('move')
+                            ],
+                            elseBody: [
+                                createBlock('if_else', {
+                                    cond: 'front_open',
+                                    body: [createBlock('move')],
+                                    elseBody: [createBlock('turn_left')]
+                                })
+                            ]
+                        })
+                    ]
+                })
+            ];
+        }
+        selectedTarget = { parentId: null, slot: 'body', label: 'Thân chương trình chính' };
+        resetRun(false);
+        renderWorkspace();
+        setStatus('Đã nạp mẫu gợi ý! Bấm "Bước tiếp" hoặc "Chạy" để xem robot thực thi từng khối.', 'info');
+    }
+
+    // ---------- Maze & Canvas ----------
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+    const dx = [0, 1, 0, -1];
+    const dy = [-1, 0, 1, 0];
+    const dirNames = ['Bắc ↑', 'Đông →', 'Nam ↓', 'Tây ←'];
+
+    let cols = 6, rows = 5, cellSize = 56;
+    const MARGIN = 22;
+    let currentMapMode = 'lesson1';
+    let maze = [];
+    let startPos = { x: 1, y: 1, dir: 1 };
+    let robot = { x: 1, y: 1, dir: 1 };
+    let visual = { x: 1, y: 1, angle: Math.PI / 2 };
+    let pathHistory = [];
+    let sensorOverlay = null;
+    let turnArc = null;
+    let moveArrow = null;
+
+    function updateCanvasSize() {
+        const maxBoardW = 520;
+        const maxBoardH = 430;
+        cellSize = Math.floor(Math.min(maxBoardW / cols, maxBoardH / rows, 80));
+        canvas.width = cols * cellSize + MARGIN * 2;
+        canvas.height = rows * cellSize + MARGIN * 2;
+    }
+
+    function isWalkable(x, y) {
+        return y >= 0 && y < rows && x >= 0 && x < cols && maze[y][x] !== 1;
+    }
+
+    function loadLessonMap(which) {
+        if (which === 'obstacles_13x9') {
+            maze = [
+                [1,1,1,1,1,1,1,1,1,1,1,1,1],
+                [1,2,0,0,1,0,0,0,1,0,0,0,1],
+                [1,1,1,0,1,0,1,0,1,0,1,0,1],
+                [1,0,0,0,0,0,1,0,0,0,1,0,1],
+                [1,0,1,1,1,1,1,1,1,0,1,1,1],
+                [1,0,0,0,1,0,0,0,1,0,0,0,1],
+                [1,1,1,0,1,0,1,0,1,1,1,0,1],
+                [1,0,0,0,0,0,1,0,0,0,0,0,1],
+                [1,1,1,1,1,1,1,1,1,1,1,3,1]
+            ];
+            rows = 9; cols = 13;
+            startPos = { x: 1, y: 1, dir: 1 };
+        } else if (which === 'lesson1') {
+            maze = [
+                [1,1,1,1,1,1],
+                [1,2,0,0,0,1],
+                [1,1,1,1,0,1],
+                [1,1,1,1,0,1],
+                [1,1,1,1,3,1]
+            ];
+            rows = 5; cols = 6;
+            startPos = { x: 1, y: 1, dir: 1 };
+        } else {
+            maze = [
+                [1,1,1,1,1,1,1],
+                [1,2,0,0,1,1,1],
+                [1,1,1,0,1,1,1],
+                [1,1,1,0,0,0,3],
+                [1,1,1,1,1,1,1]
+            ];
+            rows = 5; cols = 7;
+            startPos = { x: 1, y: 1, dir: 1 };
+        }
+        updateCanvasSize();
+    }
+
+    function generateRandomMaze(c, r) {
+        cols = c; rows = r;
+        let sx = Math.floor(cols / 2), sy = Math.floor(rows / 2);
+        if (sx % 2 === 0) sx++;
+        if (sy % 2 === 0) sy++;
+
+        maze = Array(rows).fill().map(() => Array(cols).fill(1));
+        const shuffle = (a) => {
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        };
+        const carve = (x, y) => {
+            maze[y][x] = 0;
+            for (const dir of shuffle([0,1,2,3])) {
+                const nx = x + dx[dir] * 2, ny = y + dy[dir] * 2;
+                if (nx > 0 && nx < cols - 1 && ny > 0 && ny < rows - 1 && maze[ny][nx] === 1) {
+                    maze[y + dy[dir]][x + dx[dir]] = 0;
+                    carve(nx, ny);
+                }
+            }
+        };
+        carve(1, 1);
+        maze[sy][sx] = 2;
+
+        const candidates = [];
+        for (let x = 1; x < cols - 1; x += 2) {
+            if (maze[1][x] === 0) candidates.push([x, 0]);
+            if (maze[rows - 2][x] === 0) candidates.push([x, rows - 1]);
+        }
+        for (let y = 1; y < rows - 1; y += 2) {
+            if (maze[y][1] === 0) candidates.push([0, y]);
+            if (maze[y][cols - 2] === 0) candidates.push([cols - 1, y]);
+        }
+        candidates.sort((a, b) => (Math.abs(b[0]-sx)+Math.abs(b[1]-sy)) - (Math.abs(a[0]-sx)+Math.abs(a[1]-sy)));
+        const [ex, ey] = candidates[0] || [cols - 1, 1];
+        maze[ey][ex] = 3;
+
+        let initDir = 1;
+        for (let i = 0; i < 4; i++) {
+            if (isWalkable(sx + dx[i], sy + dy[i])) { initDir = i; break; }
+        }
+        startPos = { x: sx, y: sy, dir: initDir };
+        updateCanvasSize();
+    }
+
+    function changeMap(val, announce = true) {
+        currentMapMode = val;
+        const newBtn = document.getElementById('newMazeBtn');
+        if (val === 'obstacles_13x9' || val === 'lesson1' || val === 'lesson2') {
+            newBtn.style.display = 'none';
+            loadLessonMap(val);
+        } else if (val === 'rand_9x7') {
+            newBtn.style.display = 'inline-flex';
+            generateRandomMaze(9, 7);
+        } else if (val === 'rand_11x9') {
+            newBtn.style.display = 'inline-flex';
+            generateRandomMaze(11, 9);
+        } else if (val === 'rand_13x9') {
+            newBtn.style.display = 'inline-flex';
+            generateRandomMaze(13, 9);
+        } else {
+            newBtn.style.display = 'inline-flex';
+            generateRandomMaze(15, 11);
+        }
+        resetRun(false);
+        if (announce) setStatus('Đã đổi bản đồ! Các khối lệnh của em vẫn được giữ nguyên.', 'info');
+    }
+
+    function initRandomMaze() {
+        if (currentMapMode === 'rand_9x7') generateRandomMaze(9, 7);
+        else if (currentMapMode === 'rand_11x9') generateRandomMaze(11, 9);
+        else if (currentMapMode === 'rand_13x9') generateRandomMaze(13, 9);
+        else generateRandomMaze(15, 11);
+        resetRun(false);
+        setStatus('Đã tạo mê cung nhiều vật chắn mới!', 'info');
+    }
+
+    // Cho phép bấm trực tiếp lên ô bên trong bản đồ để thêm / bỏ vật chắn
+    canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const mx = (e.clientX - rect.left) * scaleX - MARGIN;
+        const my = (e.clientY - rect.top) * scaleY - MARGIN;
+        const gx = Math.floor(mx / cellSize);
+        const gy = Math.floor(my / cellSize);
+        if (gx <= 0 || gx >= cols - 1 || gy <= 0 || gy >= rows - 1) return;
+        if (maze[gy][gx] === 2 || maze[gy][gx] === 3) return;
+        maze[gy][gx] = maze[gy][gx] === 1 ? 0 : 1;
+        resetRun(false);
+        setStatus(
+            maze[gy][gx] === 1
+                ? `Đã thêm vật chắn tại ô (${gx}, ${gy}).`
+                : `Đã bỏ vật chắn tại ô (${gx}, ${gy}).`,
+            'info'
+        );
+    });
+
+    function cellCenter(x, y) {
+        return {
+            x: MARGIN + x * cellSize + cellSize / 2,
+            y: MARGIN + y * cellSize + cellSize / 2
+        };
+    }
+
+    function drawMaze() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        ctx.font = '600 10.5px "Segoe UI", system-ui, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let x = 0; x < cols; x++) ctx.fillText(String(x), MARGIN + x * cellSize + cellSize / 2, MARGIN / 2);
+        for (let y = 0; y < rows; y++) ctx.fillText(String(y), MARGIN / 2, MARGIN + y * cellSize + cellSize / 2);
+        ctx.restore();
+
+        for (let y = 0; y < rows; y++) {
+            for (let x = 0; x < cols; x++) {
+                const px = MARGIN + x * cellSize;
+                const py = MARGIN + y * cellSize;
+                const v = maze[y][x];
+                if (v === 1) {
+                    ctx.fillStyle = '#263238';
+                    ctx.fillRect(px, py, cellSize, cellSize);
+                    ctx.strokeStyle = '#37474f';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(px + 0.5, py + 0.5, cellSize - 1, cellSize - 1);
+                } else {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(px, py, cellSize, cellSize);
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(px, py, cellSize, cellSize);
+                }
+                if (v === 2) {
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.fillRect(px + 2, py + 2, cellSize - 4, cellSize - 4);
+                    ctx.fillStyle = '#0369a1';
+                    ctx.font = '700 11px "Segoe UI", system-ui, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('S', px + cellSize - 10, py + 10);
+                }
+                if (v === 3) {
+                    ctx.fillStyle = '#16a34a';
+                    ctx.fillRect(px + 1, py + 1, cellSize - 2, cellSize - 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `700 ${cellSize < 40 ? 9 : 11.5}px "Segoe UI", system-ui, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('EXIT', px + cellSize / 2, py + cellSize / 2);
+                }
+            }
+        }
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(MARGIN, MARGIN, cols * cellSize, rows * cellSize);
+    }
+
+    function drawPath() {
+        if (pathHistory.length < 2) return;
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(124, 58, 237, 0.20)';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        pathHistory.forEach((pt, i) => {
+            const c = cellCenter(pt.x, pt.y);
+            if (i === 0) ctx.moveTo(c.x, c.y);
+            else ctx.lineTo(c.x, c.y);
+        });
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(124, 58, 237, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawSensorOverlay() {
+        if (!sensorOverlay) return;
+        const { x, y, open, label } = sensorOverlay;
+        const rc = cellCenter(visual.x, visual.y);
+        const tc = cellCenter(x, y);
+
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = open ? '#16a34a' : '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(rc.x, rc.y);
+        ctx.lineTo(tc.x, tc.y);
+        ctx.stroke();
+        ctx.restore();
+
+        if (x >= 0 && x < cols && y >= 0 && y < rows) {
+            const px = MARGIN + x * cellSize;
+            const py = MARGIN + y * cellSize;
+            ctx.save();
+            ctx.fillStyle = open ? 'rgba(34, 197, 94, 0.28)' : 'rgba(239, 68, 68, 0.36)';
+            ctx.fillRect(px + 2, py + 2, cellSize - 4, cellSize - 4);
+            ctx.strokeStyle = open ? '#16a34a' : '#dc2626';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(px + 2, py + 2, cellSize - 4, cellSize - 4);
+
+            const bw = Math.min(cellSize - 6, 48);
+            ctx.fillStyle = open ? '#15803d' : '#b91c1c';
+            ctx.beginPath();
+            ctx.roundRect(tc.x - bw / 2, tc.y - 9, bw, 18, 9);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 8.5px "Segoe UI", system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label || (open ? 'TRỐNG' : 'TƯỜNG'), tc.x, tc.y + 0.5);
+            ctx.restore();
+        }
+    }
+
+    function drawMoveArrow() {
+        if (!moveArrow || moveArrow.alpha <= 0.02) return;
+        const f = cellCenter(moveArrow.fromX, moveArrow.fromY);
+        const t = cellCenter(moveArrow.toX, moveArrow.toY);
+        const ang = Math.atan2(t.y - f.y, t.x - f.x);
+        ctx.save();
+        ctx.globalAlpha = moveArrow.alpha;
+        ctx.strokeStyle = '#7c3aed';
+        ctx.fillStyle = '#7c3aed';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(f.x, f.y);
+        ctx.lineTo(t.x - Math.cos(ang) * 12, t.y - Math.sin(ang) * 12);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(t.x - Math.cos(ang) * 6, t.y - Math.sin(ang) * 6);
+        ctx.lineTo(t.x - Math.cos(ang - 0.55) * 15, t.y - Math.sin(ang - 0.55) * 15);
+        ctx.lineTo(t.x - Math.cos(ang + 0.55) * 15, t.y - Math.sin(ang + 0.55) * 15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
+
+    function drawRobot() {
+        const c = cellCenter(visual.x, visual.y);
+        const s = cellSize * 0.30;
+
+        if (turnArc && turnArc.alpha > 0.02) {
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.globalAlpha = turnArc.alpha;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            const r = s + 9;
+            const h = visual.angle - Math.PI / 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, r, h + (turnArc.dirChange > 0 ? -Math.PI * 0.6 : Math.PI * 0.6), h, turnArc.dirChange < 0);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(visual.angle);
+
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(-s - 3.5, -s * 0.7, 4.5, s * 1.4);
+        ctx.fillRect(s - 1, -s * 0.7, 4.5, s * 1.4);
+
+        ctx.fillStyle = '#7c3aed';
+        ctx.beginPath();
+        ctx.roundRect(-s, -s, s * 2, s * 2, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#4c1d95';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(0, -s + 3);
+        ctx.lineTo(6.5, -s + 12);
+        ctx.lineTo(-6.5, -s + 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // T / P markers always upright
+        const tpR = Math.max(4, Math.min(5.5, s * 0.42));
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${cellSize < 40 ? 7 : 8.5}px "Segoe UI", system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        ctx.beginPath();
+        ctx.arc(-s + 1, 2, tpR, 0, Math.PI * 2);
+        ctx.arc(s - 1, 2, tpR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.save();
+        ctx.translate(-s + 1, 2);
+        ctx.rotate(-visual.angle);
+        ctx.fillText('T', 0, 0.5);
+        ctx.restore();
+        ctx.save();
+        ctx.translate(s - 1, 2);
+        ctx.rotate(-visual.angle);
+        ctx.fillText('P', 0, 0.5);
+        ctx.restore();
+
+        ctx.restore();
+    }
+
+    function draw() {
+        drawMaze();
+        drawPath();
+        drawMoveArrow();
+        drawSensorOverlay();
+        drawRobot();
+    }
+
+    function animLoop() {
+        const targetAngle = robot.dir * Math.PI / 2;
+        let diff = targetAngle - visual.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+
+        const lerp = stepDelay <= 60 ? 0.80 : (stepDelay <= 180 ? 0.58 : (stepDelay <= 380 ? 0.40 : 0.30));
+        const fade = stepDelay <= 60 ? 0.16 : (stepDelay <= 180 ? 0.09 : 0.04);
+        visual.x += (robot.x - visual.x) * lerp;
+        visual.y += (robot.y - visual.y) * lerp;
+        visual.angle += diff * lerp;
+
+        if (Math.abs(robot.x - visual.x) < 0.005) visual.x = robot.x;
+        if (Math.abs(robot.y - visual.y) < 0.005) visual.y = robot.y;
+        if (Math.abs(diff) < 0.005) visual.angle = targetAngle;
+
+        if (turnArc) turnArc.alpha = Math.max(0, turnArc.alpha - fade);
+        if (moveArrow) moveArrow.alpha = Math.max(0, moveArrow.alpha - fade);
+
+        draw();
+        requestAnimationFrame(animLoop);
+    }
+
+    // ---------- Stack-Based Block Execution VM ----------
+    const MAX_EXEC_STEPS = 900;
+    let frames = []; // { list, index, loopBlock?, remaining? }
+    let isRunning = false;
+    let isFinished = false;
+    let autoTimer = null;
+    let stepDelay = 130;
+    let execSteps = 0;
+    let bumpCount = 0;
+    let logs = [];
+
+    function setStatus(html, type = 'info') {
+        const el = document.getElementById('status');
+        el.innerHTML = html;
+        el.className = type === 'info' ? '' : type;
+    }
+
+    function addLog(text) {
+        logs.push({ n: execSteps, text });
+        const box = document.getElementById('logBox');
+        box.innerHTML = '';
+        logs.slice(-25).reverse().forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'log-entry' + (idx === 0 ? ' latest' : '');
+            const num = document.createElement('span');
+            num.className = 'log-num';
+            num.textContent = `#${item.n}`;
+            const msg = document.createElement('span');
+            msg.textContent = item.text;
+            row.append(num, msg);
+            box.appendChild(row);
+        });
+    }
+
+    function triggerShake() {
+        const f = document.getElementById('canvasFrame');
+        f.classList.remove('shake');
+        void f.offsetWidth;
+        f.classList.add('shake');
+    }
+
+    function evaluateCondition(condId) {
+        if (condId === 'at_exit') return { result: maze[robot.y][robot.x] === 3 };
+        if (condId === 'not_exit') return { result: maze[robot.y][robot.x] !== 3 };
+
+        const c = CONDITIONS.find(x => x.id === condId);
+        if (!c) return { result: false };
+        let checkDir = robot.dir;
+        if (c.side === 'left') checkDir = (robot.dir + 3) % 4;
+        else if (c.side === 'right') checkDir = (robot.dir + 1) % 4;
+
+        const tx = robot.x + dx[checkDir];
+        const ty = robot.y + dy[checkDir];
+        const open = isWalkable(tx, ty);
+        sensorOverlay = {
+            x: tx, y: ty, open,
+            label: open ? '✓ TRỐNG' : '✕ TƯỜNG'
+        };
+        return { result: c.expectOpen ? open : !open, tx, ty, open };
+    }
+
+    function initVMIfNeeded() {
+        if (frames.length === 0 && !isFinished) {
+            frames = [{ list: program, index: 0 }];
+        }
+    }
+
+    function updateActiveHighlight(blockId, badge = null) {
+        activeBlockId = blockId;
+        activeBadge = badge;
+        document.querySelectorAll('.sb-block').forEach(el => {
+            el.classList.remove('exec-active');
+            const bg = el.querySelector(':scope > .sb-header .exec-badge');
+            if (bg) { bg.className = 'exec-badge'; bg.textContent = ''; }
+        });
+        if (!blockId) return;
+        const target = document.querySelector(`.sb-block[data-id="${blockId}"]`);
+        if (target) {
+            target.classList.add('exec-active');
+            if (badge) {
+                const bg = target.querySelector(':scope > .sb-header .exec-badge');
+                if (bg) {
+                    bg.textContent = badge.text;
+                    bg.className = 'exec-badge show ' + (badge.kind || '');
+                }
+            }
+            if (!isFastRunning) {
+                target.scrollIntoView({ behavior: (isRunning && stepDelay <= 180) ? 'auto' : 'smooth', block: 'nearest' });
+            }
+        }
+    }
+
+    function stopRun() {
+        if (autoTimer) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+        }
+        isRunning = false;
+        const runBtn = document.getElementById('runBtn');
+        runBtn.classList.remove('running');
+        runBtn.textContent = '▶ Chạy';
+        const fastBtn = document.getElementById('fastRunBtn');
+        if (fastBtn) {
+            fastBtn.classList.remove('running');
+            fastBtn.textContent = '⚡ Tự động nhanh';
+        }
+        isFastRunning = false;
+        document.getElementById('stepBtn').disabled = isFinished;
+    }
+
+    function resetRun(showMsg = true) {
+        stopRun();
+        robot = { x: startPos.x, y: startPos.y, dir: startPos.dir };
+        visual = { x: robot.x, y: robot.y, angle: robot.dir * Math.PI / 2 };
+        pathHistory = [{ x: robot.x, y: robot.y }];
+        sensorOverlay = null;
+        turnArc = null;
+        moveArrow = null;
+        frames = [];
+        isFinished = false;
+        execSteps = 0;
+        bumpCount = 0;
+        logs = [];
+        document.getElementById('statSteps').textContent = '0';
+        document.getElementById('statBumps').textContent = '0';
+        document.getElementById('logBox').innerHTML = '<div class="log-empty">Chưa có lệnh nào được chạy.</div>';
+        document.getElementById('stepBtn').disabled = false;
+        document.getElementById('runBtn').disabled = false;
+        updateActiveHighlight(null);
+        if (showMsg) setStatus('Đã đưa robot về điểm xuất phát (S). Sẵn sàng chạy lại!', 'info');
+    }
+
+    function setSpeed(ms, btn) {
+        stepDelay = ms;
+        document.querySelectorAll('.speed-row .seg-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        if (isRunning) {
+            clearInterval(autoTimer);
+            autoTimer = setInterval(executeOneBlockStep, stepDelay);
+        }
+    }
+
+    let isFastRunning = false;
+
+    function toggleFastRun() {
+        if (program.length === 0) {
+            setStatus('Chưa có khối lệnh nào! Hãy kéo thả khối vào khung giữa hoặc chọn Mẫu gợi ý.', 'warn');
+            return;
+        }
+        if (isRunning && isFastRunning) {
+            stopRun();
+            setStatus('Đã tạm dừng chạy nhanh.', 'info');
+            return;
+        }
+        if (isRunning) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+        }
+        if (isFinished) {
+            resetRun(false);
+        }
+        stepDelay = 40;
+        document.querySelectorAll('.speed-row .seg-btn').forEach(b => {
+            b.classList.toggle('active', Number(b.dataset.speed) === 40);
+        });
+        initVMIfNeeded();
+        isRunning = true;
+        isFastRunning = true;
+        const runBtn = document.getElementById('runBtn');
+        runBtn.classList.remove('running');
+        runBtn.textContent = '▶ Chạy';
+        const fastBtn = document.getElementById('fastRunBtn');
+        fastBtn.classList.add('running');
+        fastBtn.textContent = '⏸ Dừng';
+        document.getElementById('stepBtn').disabled = true;
+        executeOneBlockStep();
+        if (!isFinished) {
+            autoTimer = setInterval(executeOneBlockStep, stepDelay);
+        }
+    }
+
+    function toggleRun() {
+        if (program.length === 0) {
+            setStatus('Chưa có khối lệnh nào! Hãy kéo thả khối vào khung giữa hoặc chọn Mẫu gợi ý.', 'warn');
+            return;
+        }
+        if (isFinished) {
+            resetRun(false);
+        }
+        if (isRunning) {
+            stopRun();
+            setStatus('Đã tạm dừng. Bấm "Bước tiếp" để soi từng khối hoặc "Chạy" để tiếp tục.', 'info');
+            return;
+        }
+        initVMIfNeeded();
+        isRunning = true;
+        const runBtn = document.getElementById('runBtn');
+        runBtn.classList.add('running');
+        runBtn.textContent = '⏸ Tạm dừng';
+        document.getElementById('stepBtn').disabled = true;
+        executeOneBlockStep();
+        if (!isFinished) {
+            autoTimer = setInterval(executeOneBlockStep, stepDelay);
+        }
+    }
+
+    function stepProgram() {
+        if (program.length === 0) {
+            setStatus('Chưa có khối lệnh nào! Hãy thêm khối ở cột trái.', 'warn');
+            return;
+        }
+        if (isFinished) {
+            setStatus('Chương trình đã kết thúc. Bấm "Đặt lại" để chạy lại từ đầu.', 'info');
+            return;
+        }
+        if (isRunning) stopRun();
+        initVMIfNeeded();
+        executeOneBlockStep();
+    }
+
+    function finishExecution(msg, type) {
+        isFinished = true;
+        stopRun();
+        document.getElementById('stepBtn').disabled = true;
+        setStatus(msg, type);
+    }
+
+    function executeOneBlockStep() {
+        if (isFinished) return;
+
+        if (execSteps >= MAX_EXEC_STEPS) {
+            addLog(`⚠ Dừng vì lặp quá ${MAX_EXEC_STEPS} bước.`);
+            finishExecution(`Chương trình chạy quá <strong>${MAX_EXEC_STEPS} bước</strong> mà chưa tới EXIT. Em kiểm tra lại vòng lặp xem có bị lặp vô hạn không nhé!`, 'warn');
+            return;
+        }
+
+        // Pop completed frames
+        while (frames.length > 0) {
+            const top = frames[frames.length - 1];
+            if (top.index < top.list.length) break;
+
+            // Completed a loop iteration frame?
+            if (top.loopType === 'repeat_n') {
+                if (top.remaining > 0) {
+                    top.remaining--;
+                    top.index = 0;
+                    top.iterDone++;
+                    break;
+                } else {
+                    frames.pop();
+                    continue;
+                }
+            }
+            if (top.loopType === 'repeat_until') {
+                if (maze[robot.y][robot.x] === 3) {
+                    frames.pop();
+                    continue;
+                }
+                top.index = 0;
+                top.iterDone++;
+                break;
+            }
+            frames.pop();
+        }
+
+        if (frames.length === 0) {
+            if (maze[robot.y][robot.x] === 3) {
+                sensorOverlay = null;
+                updateActiveHighlight(null);
+                addLog('🎉 Đã tới đích EXIT!');
+                finishExecution(`🎉 Xuất sắc! Robot đã đến lối ra <strong>EXIT</strong> sau <strong>${execSteps}</strong> bước!`, 'success');
+            } else {
+                sensorOverlay = null;
+                updateActiveHighlight(null);
+                finishExecution(`Đã chạy hết các khối lệnh nhưng robot đang ở (${robot.x}, ${robot.y}), chưa tới <strong>EXIT</strong>. Em hãy thêm hoặc sửa khối nhé!`, 'warn');
+            }
+            return;
+        }
+
+        const top = frames[frames.length - 1];
+        const b = top.list[top.index++];
+        execSteps++;
+        document.getElementById('statSteps').textContent = execSteps;
+        sensorOverlay = null;
+
+        if (b.type === 'move') {
+            const fx = robot.x, fy = robot.y;
+            const nx = fx + dx[robot.dir], ny = fy + dy[robot.dir];
+            if (isWalkable(nx, ny)) {
+                robot.x = nx; robot.y = ny;
+                pathHistory.push({ x: nx, y: ny });
+                moveArrow = { fromX: fx, fromY: fy, toX: nx, toY: ny, alpha: 1 };
+                updateActiveHighlight(b.id, { text: 'TIẾN', kind: '' });
+                addLog(`Tiến 1 bước → (${nx}, ${ny})`);
+                setStatus(`Thực thi: <strong>Tiến 1 bước</strong> tới ô (${nx}, ${ny}).`, 'info');
+                if (maze[ny][nx] === 3) {
+                    // Check if we're done right at EXIT
+                    addLog(`🎉 Đến đích EXIT tại (${nx}, ${ny})!`);
+                    finishExecution(`🎉 Tuyệt vời! Robot đã tìm thấy lối ra <strong>EXIT</strong> sau <strong>${execSteps}</strong> bước và <strong>${countBlocks()}</strong> khối!`, 'success');
+                }
+            } else {
+                bumpCount++;
+                document.getElementById('statBumps').textContent = bumpCount;
+                sensorOverlay = { x: nx, y: ny, open: false, label: 'ĐỤNG!' };
+                triggerShake();
+                updateActiveHighlight(b.id, { text: 'TƯỜNG!', kind: 'false' });
+                addLog(`💥 Đụng tường tại (${nx}, ${ny})!`);
+                finishExecution(`Ối! Robot <strong>đụng tường</strong> tại (${nx}, ${ny}). Em hãy thử quay hướng hoặc dùng khối <strong>Nếu phía trước trống</strong> nhé!`, 'error');
+            }
+            return;
+        }
+
+        if (b.type === 'turn_left') {
+            robot.dir = (robot.dir + 3) % 4;
+            turnArc = { dirChange: -1, alpha: 1 };
+            updateActiveHighlight(b.id, { text: '↺ 90°', kind: '' });
+            addLog(`Quay trái 90° → ${dirNames[robot.dir]}`);
+            setStatus(`Thực thi: <strong>Quay trái 90°</strong> (hướng mới: ${dirNames[robot.dir]}).`, 'info');
+            return;
+        }
+
+        if (b.type === 'turn_right') {
+            robot.dir = (robot.dir + 1) % 4;
+            turnArc = { dirChange: 1, alpha: 1 };
+            updateActiveHighlight(b.id, { text: '↻ 90°', kind: '' });
+            addLog(`Quay phải 90° → ${dirNames[robot.dir]}`);
+            setStatus(`Thực thi: <strong>Quay phải 90°</strong> (hướng mới: ${dirNames[robot.dir]}).`, 'info');
+            return;
+        }
+
+        if (b.type === 'turn_back') {
+            robot.dir = (robot.dir + 2) % 4;
+            turnArc = { dirChange: 1, alpha: 1 };
+            updateActiveHighlight(b.id, { text: '180°', kind: '' });
+            addLog(`Quay ngược 180° → ${dirNames[robot.dir]}`);
+            setStatus(`Thực thi: <strong>Quay ngược 180°</strong> (hướng mới: ${dirNames[robot.dir]}).`, 'info');
+            return;
+        }
+
+        if (b.type === 'stop') {
+            updateActiveHighlight(b.id, { text: 'DỪNG', kind: 'false' });
+            addLog('⛔ Dừng chương trình.');
+            finishExecution('Đã gặp khối <strong>Dừng chương trình</strong>.', 'warn');
+            return;
+        }
+
+        if (b.type === 'repeat_n') {
+            if (!b.body || b.body.length === 0) {
+                updateActiveHighlight(b.id, { text: 'TRỐNG', kind: 'false' });
+                setStatus('Khối <strong>Lặp lại</strong> đang trống bên trong, bỏ qua.', 'warn');
+                return;
+            }
+            updateActiveHighlight(b.id, { text: `×${b.count}`, kind: '' });
+            addLog(`Bắt đầu Lặp lại ${b.count} lần`);
+            setStatus(`Bắt đầu vòng <strong>Lặp lại ${b.count} lần</strong>.`, 'info');
+            frames.push({ list: b.body, index: 0, loopType: 'repeat_n', remaining: b.count - 1, iterDone: 1 });
+            return;
+        }
+
+        if (b.type === 'repeat_until') {
+            if (maze[robot.y][robot.x] === 3) {
+                updateActiveHighlight(b.id, { text: 'TỚI ĐÍCH ✓', kind: 'true' });
+                addLog('Đã ở EXIT → thoát vòng lặp.');
+                return;
+            }
+            if (!b.body || b.body.length === 0) {
+                updateActiveHighlight(b.id, { text: 'TRỐNG!', kind: 'false' });
+                finishExecution('Khối <strong>Lặp đến khi tới EXIT</strong> chưa có khối lệnh bên trong nên dừng lại.', 'warn');
+                return;
+            }
+            updateActiveHighlight(b.id, { text: 'CHƯA ĐÍCH', kind: '' });
+            setStatus(`Kiểm tra: Chưa đến EXIT → thực hiện bên trong vòng lặp.`, 'info');
+            frames.push({ list: b.body, index: 0, loopType: 'repeat_until', iterDone: 1 });
+            return;
+        }
+
+        if (b.type === 'if' || b.type === 'if_else') {
+            const ev = evaluateCondition(b.cond);
+            const label = condLabel(b.cond);
+            if (ev.result) {
+                updateActiveHighlight(b.id, { text: 'ĐÚNG ✓', kind: 'true' });
+                addLog(`Nếu "${label}" → ĐÚNG`);
+                setStatus(`Kiểm tra <strong>${label}</strong>: <strong>ĐÚNG ✓</strong> → chạy nhánh <em>thì</em>.`, 'info');
+                if (b.body && b.body.length > 0) {
+                    frames.push({ list: b.body, index: 0 });
+                }
+            } else {
+                updateActiveHighlight(b.id, { text: 'SAI ✕', kind: 'false' });
+                addLog(`Nếu "${label}" → SAI`);
+                if (b.type === 'if_else') {
+                    setStatus(`Kiểm tra <strong>${label}</strong>: <strong>SAI ✕</strong> → chạy nhánh <em>Ngược lại</em>.`, 'info');
+                    if (b.elseBody && b.elseBody.length > 0) {
+                        frames.push({ list: b.elseBody, index: 0 });
+                    }
+                } else {
+                    setStatus(`Kiểm tra <strong>${label}</strong>: <strong>SAI ✕</strong> → bỏ qua thân khối Nếu.`, 'info');
+                }
+            }
+        }
+    }
+
+    // ---------- Boot ----------
+    setupPaletteDrag();
+    currentMapMode = 'obstacles_13x9';
+    loadLessonMap('obstacles_13x9');
+    document.getElementById('mapSelect').value = 'obstacles_13x9';
+    // Khởi tạo sẵn thuật toán Quy tắc tay trái để bấm "Tự động nhanh" thấy robot luồn qua vật chắn ngay
+    program = [
+        createBlock('repeat_until', {
+            body: [
+                createBlock('if_else', {
+                    cond: 'left_open',
+                    body: [
+                        createBlock('turn_left'),
+                        createBlock('move')
+                    ],
+                    elseBody: [
+                        createBlock('if_else', {
+                            cond: 'front_open',
+                            body: [createBlock('move')],
+                            elseBody: [createBlock('turn_right')]
+                        })
+                    ]
+                })
+            ]
+        })
+    ];
+    document.getElementById('presetSelect').value = 'left_hand';
+    resetRun(false);
+    renderWorkspace();
+    animLoop();
+</script>
+</body>
+</html>

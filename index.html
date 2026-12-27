@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Menu - Chọn Quy Tắc Mô Phỏng</title>
+    <title>Menu - Mô Phỏng Robot Dò Đường</title>
     <style>
         :root {
             --fluent-bg-canvas: #f3f3f3;
@@ -12,6 +12,10 @@
             --fluent-bg-brand-tint: #ebf3fc;
             --fluent-brand: #0f6cbd;
             --fluent-brand-hover: #115ea3;
+            --scratch-accent: #7c3aed;
+            --scratch-accent-hover: #6d28d9;
+            --scratch-tint: #f3e8ff;
+            --scratch-border: #d8b4fe;
             --fluent-text-primary: #242424;
             --fluent-text-secondary: #616161;
             --fluent-border-subtle: #e5e5e5;
@@ -37,13 +41,11 @@
             justify-content: center;
             background-color: var(--fluent-bg-canvas);
             color: var(--fluent-text-primary);
-            /* Con trỏ bự */
-            cursor: url('cursor.png') 0 0, auto;
         }
 
         .page-wrapper {
             width: 100%;
-            max-width: 720px;
+            max-width: 1040px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -84,17 +86,17 @@
         }
 
         .subtitle {
-            margin: 0;
+            margin: 0 auto;
             font-size: 15px;
             line-height: 1.5;
             color: var(--fluent-text-secondary);
-            max-width: 520px;
+            max-width: 600px;
         }
 
         .menu-container {
             width: 100%;
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 20px;
         }
 
@@ -103,7 +105,7 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            padding: 28px 24px 24px;
+            padding: 26px 22px 22px;
             background-color: var(--fluent-bg-surface);
             border: 1px solid var(--fluent-border-subtle);
             border-radius: var(--fluent-radius-card);
@@ -114,8 +116,7 @@
                         border-color 150ms cubic-bezier(0.33, 0, 0.67, 1),
                         box-shadow 150ms cubic-bezier(0.33, 0, 0.67, 1),
                         transform 150ms cubic-bezier(0.33, 0, 0.67, 1);
-            /* Con trỏ bự khi chỉ vào nút */
-            cursor: url('cursor.png') 0 0, pointer;
+            cursor: pointer;
         }
 
         .option-box:hover {
@@ -134,6 +135,22 @@
             outline-offset: 2px;
         }
 
+        .option-box.option-new:hover {
+            border-color: var(--scratch-accent);
+        }
+
+        .option-box.option-new:focus-visible {
+            outline-color: var(--scratch-accent);
+        }
+
+        .card-top-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
         .icon-tile {
             width: 48px;
             height: 48px;
@@ -143,7 +160,6 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 20px;
             transition: background-color 150ms ease, color 150ms ease;
         }
 
@@ -152,13 +168,42 @@
             color: #ffffff;
         }
 
+        .option-box.option-new .icon-tile {
+            background-color: var(--scratch-tint);
+            color: var(--scratch-accent);
+        }
+
+        .option-box.option-new:hover .icon-tile {
+            background-color: var(--scratch-accent);
+            color: #ffffff;
+        }
+
         .icon-tile svg {
             width: 24px;
             height: 24px;
         }
 
+        .mode-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 9999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            background-color: var(--fluent-bg-subtle);
+            color: var(--fluent-text-secondary);
+            border: 1px solid var(--fluent-border-subtle);
+        }
+
+        .mode-tag.new {
+            background-color: var(--scratch-tint);
+            color: var(--scratch-accent);
+            border-color: var(--scratch-border);
+        }
+
         .card-title {
-            font-size: 20px;
+            font-size: 19px;
             font-weight: 600;
             line-height: 1.3;
             color: var(--fluent-text-primary);
@@ -169,7 +214,24 @@
             font-size: 14px;
             line-height: 1.5;
             color: var(--fluent-text-secondary);
-            margin: 0 0 24px;
+            margin: 0 0 18px;
+        }
+
+        .mini-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 0 0 20px;
+        }
+
+        .chip {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #424242;
+            background-color: #f4f6f8;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            padding: 2px 7px;
         }
 
         .card-footer {
@@ -183,6 +245,10 @@
             color: var(--fluent-brand);
         }
 
+        .option-box.option-new .card-footer {
+            color: var(--scratch-accent);
+        }
+
         .card-footer svg {
             width: 16px;
             height: 16px;
@@ -193,8 +259,25 @@
             color: var(--fluent-brand-hover);
         }
 
+        .option-box.option-new:hover .card-footer {
+            color: var(--scratch-accent-hover);
+        }
+
         .option-box:hover .card-footer svg {
             transform: translateX(3px);
+        }
+
+        .footer-tip {
+            margin-top: 24px;
+            font-size: 13px;
+            color: var(--fluent-text-secondary);
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .menu-container {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
 
         @media (max-width: 640px) {
@@ -222,21 +305,29 @@
                 </svg>
                 <span>Mô phỏng Robot Dò Đường</span>
             </div>
-            <h1>Chọn quy tắc mô phỏng</h1>
-            <p class="subtitle">Quan sát cách robot lần theo tường và tìm lối ra trong mê cung theo từng thuật toán.</p>
+            <h1>Chọn chế độ mô phỏng</h1>
+            <p class="subtitle">Quan sát chi tiết từng bước thuật toán trên mê cung nhỏ hoặc tự ghép các khối lệnh kiểu Scratch để tạo thuật toán cho robot.</p>
         </header>
 
-        <section class="menu-container" aria-label="Danh sách quy tắc mô phỏng">
+        <section class="menu-container" aria-label="Danh sách chế độ mô phỏng">
             <a href="quy-tac-tay-trai.html" class="option-box">
                 <div>
-                    <div class="icon-tile" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 20V11a2 2 0 0 0-2-2H5"></path>
-                            <path d="M9 5 5 9l4 4"></path>
-                        </svg>
+                    <div class="card-top-row">
+                        <div class="icon-tile" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 20V11a2 2 0 0 0-2-2H5"></path>
+                                <path d="M9 5 5 9l4 4"></path>
+                            </svg>
+                        </div>
+                        <span class="mode-tag">Thuật toán</span>
                     </div>
                     <h2 class="card-title">Quy tắc tay trái</h2>
-                    <p class="card-desc">Luôn bám theo tường bên trái và ưu tiên rẽ trái mỗi khi không có chướng ngại vật.</p>
+                    <p class="card-desc">Mô phỏng mê cung nhỏ từng vi bước: kiểm tra cảm biến trái, phía trước và rẽ theo đúng thứ tự câu lệnh.</p>
+                    <div class="mini-features">
+                        <span class="chip">Từng vi bước</span>
+                        <span class="chip">Cảm biến trực quan</span>
+                        <span class="chip">Nhật ký logic</span>
+                    </div>
                 </div>
                 <div class="card-footer">
                     <span>Mở mô phỏng</span>
@@ -249,14 +340,22 @@
 
             <a href="quy-tac-tay-phai.html" class="option-box">
                 <div>
-                    <div class="icon-tile" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M7 20V11a2 2 0 0 1 2-2h10"></path>
-                            <path d="m15 5 4 4-4 4"></path>
-                        </svg>
+                    <div class="card-top-row">
+                        <div class="icon-tile" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M7 20V11a2 2 0 0 1 2-2h10"></path>
+                                <path d="m15 5 4 4-4 4"></path>
+                            </svg>
+                        </div>
+                        <span class="mode-tag">Thuật toán</span>
                     </div>
                     <h2 class="card-title">Quy tắc tay phải</h2>
-                    <p class="card-desc">Luôn bám theo tường bên phải và ưu tiên rẽ phải mỗi khi không có chướng ngại vật.</p>
+                    <p class="card-desc">Mô phỏng mê cung nhỏ từng vi bước: kiểm tra cảm biến phải, phía trước và quan sát rõ kết quả Đúng / Sai.</p>
+                    <div class="mini-features">
+                        <span class="chip">Từng vi bước</span>
+                        <span class="chip">Cảm biến trực quan</span>
+                        <span class="chip">Nhật ký logic</span>
+                    </div>
                 </div>
                 <div class="card-footer">
                     <span>Mở mô phỏng</span>
@@ -266,7 +365,36 @@
                     </svg>
                 </div>
             </a>
+
+            <a href="xay-dung-block.html" class="option-box option-new">
+                <div>
+                    <div class="card-top-row">
+                        <div class="icon-tile" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 6a2 2 0 0 1 2-2h3a1.5 1.5 0 0 1 3 0h3a2 2 0 0 1 2 2v3a1.5 1.5 0 0 1 0 3v3a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3a1.5 1.5 0 0 0 0-3V6z"></path>
+                            </svg>
+                        </div>
+                        <span class="mode-tag new">Mới</span>
+                    </div>
+                    <h2 class="card-title">Ghép khối kiểu Scratch</h2>
+                    <p class="card-desc">Học sinh tự kéo thả, ghép các khối Di chuyển, Lặp lại, Nếu… thì… Ngược lại để sáng tạo và kiểm thử thuật toán.</p>
+                    <div class="mini-features">
+                        <span class="chip">Kéo thả block</span>
+                        <span class="chip">Vòng lặp & Rẽ nhánh</span>
+                        <span class="chip">Mẫu gợi ý</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <span>Trải nghiệm ngay</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M5 12h14"></path>
+                        <path d="m13 6 6 6-6 6"></path>
+                    </svg>
+                </div>
+            </a>
         </section>
+
+        <p class="footer-tip">Gợi ý học tập: Hãy xem <strong>Quy tắc tay trái / tay phải</strong> trước để hiểu cách robot suy nghĩ, sau đó sang <strong>Ghép khối kiểu Scratch</strong> để tự tạo thuật toán.</p>
     </main>
 
 </body>
